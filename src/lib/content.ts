@@ -1,105 +1,158 @@
 import { portfolio } from '../data/portfolio';
-import type { ExperienceEntry, Project, SkillGroup } from '../data/types';
+import type {
+  Credential,
+  ExperienceEntry,
+  Project,
+  SkillGroup,
+} from '../data/types';
 
-/** True while running `npm run dev`. Placeholders are only shown then. */
-export const SHOW_PLACEHOLDERS = import.meta.env.DEV;
+const PLACEHOLDER_RE = /(ADD_[A-Z_]+|REPLACE_ME)/;
+const GITHUB_REPO_RE = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+(\/\S*)?$/i;
+const HTTP_URL_RE = /^https?:\/\/\S+$/i;
 
-const PLACEHOLDER = /ADD_[A-Z_]+/;
-const GITHUB_REPO = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+(\/\S*)?$/i;
-const HTTP_URL = /^https?:\/\/\S+$/i;
-
-const filled = (value?: string) => !!value && value.trim() !== '' && !PLACEHOLDER.test(value);
-
-export const isHttpUrl = (value?: string) => !!value && HTTP_URL.test(value.trim());
-
-export function isProjectComplete(p: Project): boolean {
-  return (
-    filled(p.title) &&
-    filled(p.description) &&
-    GITHUB_REPO.test(p.repoUrl.trim()) &&
-    !PLACEHOLDER.test(p.role) &&
-    !(p.impact && PLACEHOLDER.test(p.impact))
-  );
+export function isFilled(value?: string | null): boolean {
+  return Boolean(value && value.trim() !== '' && !PLACEHOLDER_RE.test(value));
 }
 
-export function isExperienceComplete(e: ExperienceEntry): boolean {
-  return filled(e.organization) && filled(e.title) && filled(e.start);
+export function isHttpUrl(value?: string | null): value is string {
+  return Boolean(value && HTTP_URL_RE.test(value.trim()) && !PLACEHOLDER_RE.test(value));
 }
 
-export interface ProjectEntry {
-  project: Project;
-  placeholder: boolean;
-}
-
-export interface ExperienceItem {
-  entry: ExperienceEntry;
-  placeholder: boolean;
-}
-
-export interface SkillItem {
-  group: SkillGroup;
-  placeholder: boolean;
-}
-
-const projectEntries: ProjectEntry[] = portfolio.projects
-  .filter((p) => !p.hidden)
-  .map((project) => ({ project, placeholder: !isProjectComplete(project) }))
-  .filter((e) => SHOW_PLACEHOLDERS || !e.placeholder);
-
-const featuredEntry =
-  projectEntries.find((e) => e.project.featured) ?? projectEntries[0] ?? null;
-
-export const work = {
-  featured: featuredEntry,
-  rest: projectEntries.filter((e) => e !== featuredEntry),
-};
-
-export const experienceItems: ExperienceItem[] = portfolio.experience
-  .filter((e) => !e.hidden)
-  .map((entry) => ({ entry, placeholder: !isExperienceComplete(entry) }))
-  .filter((e) => SHOW_PLACEHOLDERS || !e.placeholder);
-
-export const skillItems: SkillItem[] = portfolio.skills
-  .map((group) => {
-    const items = group.items.filter(filled);
-    return { group: { ...group, items }, placeholder: items.length === 0 };
-  })
-  .filter((s) => SHOW_PLACEHOLDERS || !s.placeholder);
-
-export const approachSteps = portfolio.approach.filter((s) => filled(s.title) && filled(s.summary));
-
-export const aboutParagraphs = portfolio.about.paragraphs.filter(filled);
-
-const { sections, person } = portfolio;
-
-export const visible = {
-  work: sections.work && projectEntries.length > 0,
-  approach: sections.approach && approachSteps.length > 0,
-  experience: sections.experience && experienceItems.length > 0,
-  skills: sections.skills && skillItems.length > 0,
-  about: sections.about && aboutParagraphs.length > 0,
-  contact: sections.contact && (filled(person.email) || isHttpUrl(person.github) || isHttpUrl(person.linkedin)),
-};
-
-/** Resolves the resume setting to a link, or null when none is configured. */
-export function resumeHref(): string | null {
-  const raw = person.resume.trim();
-  if (!raw) return null;
-  if (HTTP_URL.test(raw)) return raw;
+export function resolvePublicAssetUrl(relativeOrUrl?: string | null): string | null {
+  if (!isFilled(relativeOrUrl)) return null;
+  const raw = relativeOrUrl!.trim();
+  if (HTTP_URL_RE.test(raw)) return raw;
   const base = import.meta.env.BASE_URL.endsWith('/')
     ? import.meta.env.BASE_URL
     : `${import.meta.env.BASE_URL}/`;
   return `${base}${raw.replace(/^\.?\/+/, '')}`;
 }
 
+export function isProjectComplete(project: Project): boolean {
+  return (
+    !project.hidden &&
+    isFilled(project.id) &&
+    isFilled(project.title) &&
+    isFilled(project.summary) &&
+    GITHUB_REPO_RE.test(project.repoUrl.trim())
+  );
+}
+
+export function isCredentialComplete(cred: Credential): boolean {
+  return (
+    !cred.hidden &&
+    isFilled(cred.id) &&
+    isFilled(cred.name) &&
+    isFilled(cred.issuer) &&
+    isFilled(cred.completionDate)
+  );
+}
+
+export function isExperienceComplete(entry: ExperienceEntry): boolean {
+  return (
+    !entry.hidden &&
+    isFilled(entry.organization) &&
+    isFilled(entry.title) &&
+    isFilled(entry.start)
+  );
+}
+
+export const visibleProjects: Project[] = [...portfolio.projects]
+  .filter(isProjectComplete)
+  .sort((a, b) => a.order - b.order);
+
+export const featuredProject: Project | null =
+  visibleProjects.find((p) => p.id === portfolio.featuredProjectId) ??
+  visibleProjects.find((p) => p.featured) ??
+  visibleProjects[0] ??
+  null;
+
+export const secondaryProjects: Project[] = visibleProjects.filter(
+  (p) => p.id !== featuredProject?.id,
+);
+
+export const visibleCredentials: Credential[] = portfolio.credentials.filter(isCredentialComplete);
+
+export const visibleExperience: ExperienceEntry[] = portfolio.experience.filter(isExperienceComplete);
+
+export const visibleSkills: SkillGroup[] = portfolio.skills
+  .map((group) => ({
+    ...group,
+    items: group.items.filter((item) => isFilled(item)),
+  }))
+  .filter((group) => isFilled(group.category) && group.items.length > 0);
+
+export const visibleApproach = portfolio.approach.filter(
+  (step) => isFilled(step.title) && isFilled(step.summary),
+);
+
+export const visibleAboutParagraphs = portfolio.about.paragraphs.filter((p) => isFilled(p));
+
+export interface TimelineMilestone {
+  id: string;
+  date: string;
+  title: string;
+  subtitle: string;
+  kind: 'Education' | Credential['category'];
+}
+
+function milestoneSortKey(dateStr: string): number {
+  const match = dateStr.match(/\d{4}/);
+  return match ? parseInt(match[0], 10) : 0;
+}
+
+/**
+ * Single source of truth: combines the education record and verified
+ * credentials into one unified chronological ledger without duplicating data.
+ */
+export const educationMilestones: TimelineMilestone[] = [
+  {
+    id: portfolio.education.id,
+    date: portfolio.education.dates,
+    title: `${portfolio.education.degree} (${portfolio.education.status})`,
+    subtitle: `${portfolio.education.institution} · ${portfolio.education.university}`,
+    kind: 'Education' as const,
+  },
+  ...visibleCredentials.map((cred) => ({
+    id: `milestone-${cred.id}`,
+    date: cred.completionDate,
+    title: cred.name,
+    subtitle: cred.issuer,
+    kind: cred.category,
+  })),
+].sort((a, b) => milestoneSortKey(a.date) - milestoneSortKey(b.date));
+
+export function resumeHref(): string | null {
+  return resolvePublicAssetUrl(portfolio.person.resume);
+}
+
+export const sectionVisibility = {
+  welcome: portfolio.sections.welcome,
+  work: portfolio.sections.work && visibleProjects.length > 0,
+  credentials: portfolio.sections.credentials && visibleCredentials.length > 0,
+  approach: portfolio.sections.approach && visibleApproach.length > 0,
+  experience: portfolio.sections.experience && visibleExperience.length > 0,
+  education: portfolio.sections.education && isFilled(portfolio.education.degree),
+  skills: portfolio.sections.skills && visibleSkills.length > 0,
+  about: portfolio.sections.about && visibleAboutParagraphs.length > 0,
+  contact:
+    portfolio.sections.contact &&
+    (isFilled(portfolio.person.email) ||
+      isHttpUrl(portfolio.person.github) ||
+      isHttpUrl(portfolio.person.linkedin)),
+};
+
 export interface NavItem {
+  id: string;
   href: string;
   label: string;
 }
 
 export const navItems: NavItem[] = [
-  visible.work && { href: '#work', label: 'Work' },
-  visible.experience && { href: '#experience', label: 'Experience' },
-  visible.approach && { href: '#approach', label: 'Approach' },
-  visible.contact && { href: '#contact', label: 'Contact' },
+  sectionVisibility.work && { id: 'work', href: '#work', label: 'Work' },
+  sectionVisibility.credentials && { id: 'credentials', href: '#credentials', label: 'Credentials' },
+  sectionVisibility.approach && { id: 'approach', href: '#approach', label: 'Approach' },
+  sectionVisibility.experience && { id: 'experience', href: '#experience', label: 'Experience' },
+  sectionVisibility.about && { id: 'about', href: '#about', label: 'About' },
+  sectionVisibility.contact && { id: 'contact', href: '#contact', label: 'Contact' },
 ].filter((item): item is NavItem => Boolean(item));

@@ -1,17 +1,63 @@
 import { portfolio } from '../data/portfolio';
-import { aboutParagraphs, visible } from '../lib/content';
+import { useIntersectionReveal } from '../hooks/useIntersectionReveal';
+import { sectionVisibility, visibleAboutParagraphs } from '../lib/content';
 import { SectionHead } from './SectionHead';
 
 export function About() {
-  if (!visible.about) return null;
+  const { ref, revealed } = useIntersectionReveal<HTMLElement>();
+  const { about, person, education } = portfolio;
+
+  if (!sectionVisibility.about) return null;
+
   return (
-    <section id="about" className="section" aria-labelledby="about-title">
+    <section
+      id="about"
+      ref={ref}
+      className={`section section--tint${revealed ? ' is-revealed' : ''}`}
+      aria-labelledby="about-title"
+    >
       <div className="wrap">
         <SectionHead id="about" text={portfolio.text.about} />
-        <div className="prose">
-          {aboutParagraphs.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
+
+        <div className="about-layout">
+          <div className="about-prose">
+            {visibleAboutParagraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+
+          <aside className="about-rail" aria-label="Profile overview">
+            <dl className="about-facts">
+              <div>
+                <dt>Positioning</dt>
+                <dd>{person.role} (Entry-Level)</dd>
+              </div>
+              <div>
+                <dt>Degree</dt>
+                <dd>
+                  {education.degree} ({education.dates})
+                </dd>
+              </div>
+              <div>
+                <dt>Location</dt>
+                <dd>
+                  {person.location} · {person.timezone}
+                </dd>
+              </div>
+              {about.focusAreas.length > 0 ? (
+                <div>
+                  <dt>Focus Areas</dt>
+                  <dd>
+                    <ul className="about-focus-list">
+                      {about.focusAreas.map((area) => (
+                        <li key={area}>{area}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+          </aside>
         </div>
       </div>
     </section>

@@ -1,196 +1,602 @@
-import type { Portfolio } from './types';
+import { activeTheme } from '../theme/themes';
+import type { PortfolioData } from './types';
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- *  EDIT YOUR PORTFOLIO HERE.
- *  Everything personal on the site is read from this file.
+ *  SINGLE SOURCE OF TRUTH — EDIT YOUR PORTFOLIO CONTENT HERE
  *
- *  Placeholders look like  ADD_SOMETHING  or are left as ''.
- *  In the production build, any entry that is still a placeholder is hidden
- *  (and a section with nothing to show disappears, including its nav link).
- *  While running `npm run dev` the placeholders are shown as dashed boxes so
- *  you can see where your content will go.
+ *  - Switch the active palette via `site.activeTheme` (or `activeTheme` in
+ *    `src/theme/themes.ts`).
+ *  - Leave optional fields (`resume`, `demoUrl`, `screenshot`,
+ *    `certificateImage`, `verificationUrl`, `canonicalUrl`) as `null` when
+ *    unavailable; incomplete optional elements and empty sections hide safely.
+ *  - Never put phone numbers or unverified metrics/testimonials in this file.
  * ─────────────────────────────────────────────────────────────────────────────
  */
-export const portfolio: Portfolio = {
-  // ── Page metadata ─────────────────────────────────────────────────────────
+export const portfolio: PortfolioData = {
   site: {
-    title: 'Mohammed Faisal Pasha — AI/ML Engineer',
+    portfolioTitle: 'APPLIED INTELLIGENCE, MADE USEFUL.',
+    title: 'Mohammed Faisal Pasha — AI & Machine Learning Engineer',
     description:
-      'Portfolio of Mohammed Faisal Pasha, an AI/ML engineer based in Hassan & Bangalore. Available for immediate hire.',
-    // Fill in after deploying, e.g. 'https://Mr-Faisal-0.github.io/portfolio/'.
-    // Social previews (og:url / og:image) only work with an absolute URL.
-    siteUrl: '',
-    // Put a 1200x630 image in /public and name it here, e.g. 'og-image.png'. '' = none.
-    socialImage: '',
-    // One of: 'sovereign-trust' | 'heritage-estate' | 'pure-quiet-luxury'
-    //       | 'imperial-reserve' | 'monolith-executive' | 'royal-sapphire'
-    theme: 'sovereign-trust',
+      'Entry-level AI & Machine Learning portfolio of Mohammed Faisal Pasha (Bangalore, India). Applied ML engineering, full-stack systems, and verified project case studies.',
+    // Set to the verified live URL only after GitHub Pages deployment returns HTTP 200.
+    canonicalUrl: null,
+    // Relative path to 1200x630 social card inside public/.
+    socialImage: 'og-image.png',
+    // Options: 'sovereign-trust' | 'heritage-estate' | 'pure-quiet-luxury'
+    //        | 'imperial-reserve' | 'monolith-executive' | 'royal-sapphire'
+    activeTheme,
     language: 'en',
   },
 
-  // ── Who you are ───────────────────────────────────────────────────────────
   person: {
     name: 'Mohammed Faisal Pasha',
     wordmark: 'Mohammed Faisal Pasha',
-    role: 'AI/ML Engineer',
-    location: 'Hassan & Bangalore · UTC+05:30',
+    role: 'Artificial Intelligence & Machine Learning Engineer',
+    positioning:
+      'Entry-level AI/ML engineering candidate. B.E. Artificial Intelligence and Machine Learning (pursuing, 2023–2027).',
+    location: 'Bangalore, India',
+    timezone: 'UTC+05:30',
+    availability: 'Available for immediate hire',
+    showAvailability: true,
     email: 'mohammedfaisalpasha0@gmail.com',
     altEmail: 'official.muhammedfaisal@gmail.com',
     github: 'https://github.com/Mr-Faisal-0',
     linkedin: 'https://www.linkedin.com/in/mohammed-faisal-pasha/',
-    // Resume: leave '' to hide every Resume button.
-    // Either drop resume.pdf into /public and set 'resume.pdf',
-    // or paste a full https:// link (Google Drive, Dropbox, etc.).
-    resume: '',
+    // Set to 'resume.pdf' after placing the verified PDF in public/resume.pdf,
+    // or provide an absolute https:// URL. Leave null to hide Resume buttons.
+    resume: null,
   },
 
-  // ── Hero ──────────────────────────────────────────────────────────────────
+  welcome: {
+    displayWord: 'Welcome.',
+    eyebrow: 'MOHAMMED FAISAL PASHA',
+    subtitle: 'ARTIFICIAL INTELLIGENCE & MACHINE LEARNING',
+    phrase: 'An engineering journal of applied machine learning, data pipelines, and dependable software.',
+    scrollCue: 'Scroll to explore',
+  },
+
   hero: {
-    tagline: 'Applied Intelligence, Made Useful.',
-    // Suggested wording — edit freely so it says what you actually stand behind.
+    eyebrow: 'MOHAMMED FAISAL PASHA / AI & MACHINE LEARNING',
     headline: 'I turn complex data into intelligent systems people can rely on.',
     emphasis: 'people can rely on.',
-    intro:
-      'AI/ML engineer based in Hassan & Bangalore. I like problems that are framed carefully, measured honestly, and built to keep working after the demo.',
-    availability: 'Available for immediate hire.',
-    showAvailability: true,
+    supportingCopy:
+      'Exploring the intersection of machine learning, thoughtful engineering, and useful software. Building practical systems from ideas, data, and code.',
+    figureCaption:
+      'Fig. 01 — Conceptual flow: raw signals → feature extraction & structured logic → reliable software outcome.',
   },
 
-  // ── Section switches and headings ─────────────────────────────────────────
   sections: {
+    welcome: true,
     work: true,
+    credentials: true,
     approach: true,
-    experience: true,
+    experience: true, // Automatically stays hidden while `experience` is empty.
+    education: true,
     skills: true,
     about: true,
     contact: true,
   },
+
   text: {
     work: {
+      index: '01',
       label: 'Selected Work',
-      heading: 'Projects, straight from the source.',
-      blurb: 'Each card opens the project’s GitHub repository in a new tab.',
+      heading: 'Four engineered systems, audited against source.',
+      blurb:
+        'Each case study distinguishes implemented functionality from scaffolded roadmaps and cites its exact GitHub repository.',
+    },
+    credentials: {
+      index: '02',
+      label: 'Credentials',
+      heading: 'Certifications & Achievements',
+      blurb:
+        'Verified course completions, hackathon recognition, and competitive program milestones.',
     },
     approach: {
+      index: '03',
       label: 'Approach',
-      heading: 'Frame, build, evaluate, ship.',
-      blurb: 'The order I try to work in, and why each step earns its place.',
+      heading: 'How I work through a problem.',
+      blurb:
+        'Four deliberate stages reflected across the repositories above—from problem framing to reproducible shipping.',
     },
     experience: {
+      index: '04',
       label: 'Experience',
-      heading: 'Where I’ve worked.',
+      heading: 'Professional Experience',
+      blurb: 'Verified industry and engineering roles.',
+    },
+    education: {
+      index: '04',
+      label: 'Education & Milestones',
+      heading: 'Academic foundation and chronological ledger.',
+      blurb:
+        'Currently pursuing an undergraduate engineering degree in Artificial Intelligence & Machine Learning.',
     },
     skills: {
-      label: 'Toolkit',
-      heading: 'What I work with.',
-      blurb: 'Grouped by area. The projects above are the evidence; this is just the index.',
+      index: '05',
+      label: 'Capabilities',
+      heading: 'Technical & Professional Index',
+      blurb:
+        'Organized by discipline without arbitrary proficiency percentages or inflated rankings.',
     },
     about: {
+      index: '06',
       label: 'About',
-      heading: 'A short introduction.',
+      heading: 'Engineering curiosity, grounded in practice.',
     },
     contact: {
+      index: '07',
       label: 'Contact',
-      heading: 'Let’s talk.',
+      heading: 'Have a meaningful problem to solve? Let’s talk.',
     },
   },
 
-  // ── Projects ──────────────────────────────────────────────────────────────
-  // ADD / REMOVE / REORDER: each `{ ... }` block is one project. The order here
-  // is the order on the page. Put `featured: true` on the one you want large.
-  // A project only appears once title, description and a real GitHub repoUrl
-  // are filled in and no field still contains ADD_….
+  featuredProjectId: 'skillzen-ai',
+
   projects: [
     {
-      id: 'featured-project',
-      title: 'ADD_PROJECT_TITLE',
-      description: 'ADD_ONE_OR_TWO_SENTENCES_ON_WHAT_IT_DOES',
-      role: 'ADD_YOUR_ROLE',
-      technologies: [], // e.g. ['Python', 'PyTorch']
-      repoUrl: '', // e.g. 'https://github.com/Mr-Faisal-0/your-repo'
-      // demoUrl: 'https://…',            // optional live demo
-      // impact: 'ADD_A_REAL_MEASURED_RESULT', // optional, only if you can back it up
+      id: 'skillzen-ai',
+      title: 'SkillZen AI',
+      tagline: 'VTU Internship Recommendation & Skill-Gap Platform',
+      role: 'Sole Developer — End-to-End Architecture, ML Scoring & Full-Stack',
+      status: 'Implemented · Repository currently private',
       featured: true,
+      order: 1,
+      architectureType: 'recommendation',
+      summary:
+        'Full-stack Flask and scikit-learn internship matching platform tailored for VTU students, combining CGPA/SGPA eligibility gates, weighted profile scoring, TF-IDF cosine similarity, and prioritized skill-gap feedback.',
+      problem:
+        'VTU engineering students frequently sift through internship postings manually without clear visibility into minimum CGPA/SGPA eligibility gates, weighted skill overlap, or concrete remediation steps for missing competencies.',
+      approach:
+        'Built an end-to-end Flask + SQLAlchemy application that separates hard academic eligibility checks from multi-factor match scoring, pairs exact/synonym-normalized skill overlap with TF-IDF cosine similarity, and translates missing skills into prioritized gap actions.',
+      engineering: [
+        'Base scorer (app/ai_engine.py) checks CGPA and SGPA thresholds, normalizes CGPA on a 10-point scale, and combines Technical Skills (40%), CGPA (30%), Programming Languages (20%), and Non-Technical Skills (10%).',
+        'Advanced scorer (app/ai_engine_advanced.py, active by default in /student/recommend) applies skill-synonym canonicalization (e.g. reactjs → react, ml → ai) and blends 50% TF-IDF cosine similarity (scikit-learn) with 50% traditional weighted scoring.',
+        'Optional SentenceTransformer (all-MiniLM-L6-v2) semantic branch exists behind an import guard (use_bert=False by default; sentence-transformers omitted from requirements.txt for lightweight deployment).',
+      ],
+      implementation: [
+        '4-step interactive student portal (/student) with CGPA/SGPA sliders, language selection, and skill tags backed by REST endpoints.',
+        'SQLAlchemy schema covering Admin, Company, StudentProfile, StudentProfileExtended, Application, SkillTrend, LearningPath, and PlatformAnalytics models.',
+        'Flask-Login authenticated admin panel (/admin) supporting company CRUD, VTU approval flags, and dynamic skill-demand aggregation.',
+        'Actionable gap-analysis engine ranking CRITICAL (CGPA deficit), HIGH (core technical gaps), MEDIUM (language/secondary skills), and LOW (soft skills) recommendations alongside seeded learning paths.',
+      ],
+      decisions: [
+        'Decoupled eligibility checks from continuous ranking so ineligible students still receive actionable gap diagnostics instead of silent filtering.',
+        'Defaulted to TF-IDF over BERT embeddings to avoid large transformer memory overhead on free-tier hosting (render.yaml).',
+        'Supported SQLite locally with PostgreSQL URI normalization for deployment portability.',
+      ],
+      outcome: [
+        'Delivered a complete Flask web application spanning 8 Jinja templates, modular blueprints, JSON APIs, and admin/student workflows.',
+        'Repository seeds 5 VTU-approved company profiles (Infosys, TCS, Wipro, Accenture, Amazon) and 3 structured learning paths (Python, Machine Learning, React), extensible via the admin portal.',
+      ],
+      scopeNote:
+        'Source inspection notes: the repository implements 40/30/20/10% traditional weighting blended 50/50 with TF-IDF cosine similarity in AdvancedAI, seeds 5 companies and 3 static learning paths, does not include an automated test suite, and is currently set to private on GitHub.',
+      metrics: [
+        {
+          label: 'AdvancedAI Hybrid Blend',
+          value: '50% TF-IDF + 50% Weighted',
+          evidence: 'app/ai_engine_advanced.py (use_bert=False in app/routes.py)',
+        },
+        {
+          label: 'Base Component Weights',
+          value: '40 / 30 / 20 / 10%',
+          evidence: 'app/ai_engine.py (Tech / CGPA / Languages / Soft Skills)',
+        },
+        {
+          label: 'Seeded VTU Companies',
+          value: '5 Companies',
+          evidence: 'seed_data.py (Infosys, TCS, Wipro, Accenture, Amazon)',
+        },
+      ],
+      stack: [
+        'Python',
+        'Flask',
+        'Flask-SQLAlchemy',
+        'Flask-Login',
+        'Scikit-learn',
+        'TF-IDF',
+        'Cosine Similarity',
+        'NumPy',
+        'SQLite',
+        'JavaScript',
+        'HTML5',
+        'CSS3',
+      ],
+      repoUrl: 'https://github.com/Mr-Faisal-0/skillzen-ai',
+      demoUrl: null,
+      screenshot: null,
     },
     {
-      id: 'project-two',
-      title: 'ADD_PROJECT_TITLE',
-      description: 'ADD_ONE_OR_TWO_SENTENCES_ON_WHAT_IT_DOES',
-      role: 'ADD_YOUR_ROLE',
-      technologies: [],
-      repoUrl: '',
+      id: 'obsidian-sentinel',
+      title: 'Obsidian Sentinel',
+      tagline: 'Local-First Cybersecurity Detection & Telemetry Command Center',
+      role: 'Sole Developer — Detection Engine, API Hardening & React UI',
+      status: 'Phases 1–2 Implemented · Phases 3–4 Lab Previews',
+      featured: false,
+      order: 2,
+      architectureType: 'security-pipeline',
+      summary:
+        'FastAPI and React/TypeScript security operations platform featuring a declarative YAML detection engine mapped to MITRE ATT&CK, sliding-window correlation, strict API hardening, and an interactive telemetry dashboard.',
+      problem:
+        'Testing security detection logic and alert correlation safely requires an isolated environment where synthetic attack bursts can be evaluated deterministically without altering host systems or leaking untrusted inputs.',
+      approach:
+        'Engineered a FastAPI + SQLite WAL detection backend driven by Sigma-inspired YAML rules and paired it with a React + TypeScript + Recharts operations console under strict LAB_SIMULATION_ONLY safety boundaries.',
+      engineering: [
+        'Evaluates ingested JSON events against 4 YAML detection rules (OS-DET-001 Privilege Escalation T1548.003, OS-DET-002 Brute Force T1110, OS-DET-003 Lateral SMB T1021.002, OS-DET-004 DNS Exfiltration T1048).',
+        'Applies asset criticality bonuses (+8 database/identity provider, +4 AI/edge gateway), 15-second exact-retry deduplication, and 15-minute incident correlation windows.',
+        'Implements sliding-window event threshold counting (5 failed OIDC logins within 60s) and hardens APIs via pure ASGI payload caps (413), in-memory rate limiting (429), strict Pydantic extra="forbid" validation, and SQLite audit logging.',
+      ],
+      implementation: [
+        '5 seeded virtual lab assets (lab-edge-gw, lab-auth-sso, lab-web-01, lab-ai-proxy, lab-db-vault) and synthetic scenario runner (priv_esc, brute_force, lateral_movement, exfiltration, benign_baseline).',
+        'Live backend-connected pages for Command Center, Live Threat Monitor, MITRE ATT&CK Explorer, Detection Rules, and System Health & Audit.',
+        'Automated Pytest test suites (test_api_security.py, test_detection_engine.py) and Vitest/RTL frontend specs.',
+      ],
+      decisions: [
+        'Enforced LAB_SIMULATION_ONLY=true at endpoint level (HTTP 403 when disabled) so synthetic telemetry never touches host networking.',
+        'Used SQLite WAL mode with explicit SQLAlchemy 2.x models for deterministic zero-dependency local setup on Apple Silicon.',
+        'Explicitly badged Phases 3–4 frontend screens (SOAR Playbooks, AI Security Gateway) as Simulated Lab Previews while backend modules remain docstring stubs.',
+      ],
+      outcome: [
+        'Implemented and test-covered Phase 1 security foundation and Phase 2 detection/correlation engine with live Recharts visualization.',
+        'Published clear architectural boundary docs (ARCHITECTURE.md, SECURITY_BOUNDARIES.md) separating completed detection pipelines from upcoming SOAR/Gateway phases.',
+      ],
+      scopeNote:
+        'Implementation boundary: Phases 1–2 (YAML detection rules, MITRE mapping, deduplication, incident correlation, API hardening, and live UI views) are fully implemented; backend SOAR playbook execution (backend/app/soar/) and AI Security Gateway (backend/app/gateway/) are placeholder stubs represented by client-side simulated previews.',
+      metrics: [
+        {
+          label: 'YAML Rules (MITRE)',
+          value: '4 Rules',
+          evidence: 'backend/rules/*.yml (OS-DET-001 through OS-DET-004)',
+        },
+        {
+          label: 'Virtual Lab Assets',
+          value: '5 Nodes',
+          evidence: 'backend/app/db/seed.py (DEFAULT_LAB_ASSETS)',
+        },
+        {
+          label: 'Correlation / Dedup',
+          value: '15m / 15s',
+          evidence: 'backend/app/detection/engine.py:146-147',
+        },
+      ],
+      stack: [
+        'Python',
+        'FastAPI',
+        'SQLAlchemy',
+        'SQLite WAL',
+        'Pydantic v2',
+        'PyYAML',
+        'TypeScript',
+        'React',
+        'Tailwind CSS',
+        'Recharts',
+        'Pytest',
+        'Vitest',
+      ],
+      repoUrl: 'https://github.com/Mr-Faisal-0/ObsidianSentinel-',
+      demoUrl: null,
+      screenshot: null,
     },
     {
-      id: 'project-three',
-      title: 'ADD_PROJECT_TITLE',
-      description: 'ADD_ONE_OR_TWO_SENTENCES_ON_WHAT_IT_DOES',
-      role: 'ADD_YOUR_ROLE',
-      technologies: [],
-      repoUrl: '',
+      id: 'sovereign-mesh',
+      title: 'Sovereign Mesh',
+      tagline: 'Multi-Region Resilience & FinOps Control Plane (Phase 1)',
+      role: 'Sole Developer — Control Plane Schema, Core API & Topology UI',
+      status: 'Phase 1 Core Prototype · Phases 2–7 Scaffolded',
+      featured: false,
+      order: 3,
+      architectureType: 'control-plane',
+      summary:
+        'Phase 1 prototype of a local-first multi-region control plane built with FastAPI, SQLite WAL, and React, providing a 5-table resilience schema, region registry APIs, and an interactive SVG topology and outage-simulation shell.',
+      problem:
+        'Demonstrating active-active failover mechanics, region weight allocation, and infrastructure cost modeling locally requires a clean control-plane contract and persistent state schema without relying on paid cloud infrastructure.',
+      approach:
+        'Implemented the Phase 1 Control Plane foundation—database schema, standby region seeding, strict CORS/error-sanitized REST endpoints, and a command-center React UI—while scaffolding directories for subsequent Kubernetes, Chaos, and FinOps phases.',
+      engineering: [
+        'FastAPI control plane (backend/control_plane/app/main.py) with lifespan DB initialization, strict localhost CORS, and sanitized HTTP 503 database error handling.',
+        'SQLite WAL persistence (database.py) defining 5 relational tables: regions, failover_incidents, traffic_samples, finops_policies, and chaos_experiments.',
+        'Seeds two simulated regions (us-east AWS Sim and eu-west GCP Sim) at 50/50 traffic weights in STANDBY mode via /api/v1/health and /api/v1/regions.',
+      ],
+      implementation: [
+        '8 Pytest integration tests (backend/control_plane/tests/test_api.py) verifying schema creation, CORS origin filtering, path-leak prevention, and 503 sanitization.',
+        'React + Vite + Tailwind CSS command-center UI featuring a custom SVG GlobalTopologyMap, RegionHealthCard, OutageSimulatorCard, KpiRibbon, and TrafficSplitChart.',
+        'Client-side UI simulation workflow visualizing traffic failover transitions and Phase 4–7 planned module specifications.',
+      ],
+      decisions: [
+        'Sanitized /api/v1/health responses to expose only the SQLite filename rather than absolute host filesystem paths.',
+        'Kept Phase 1 simulations explicitly flagged (simulated: true) to distinguish seeded state from live workload telemetry.',
+        'Staged modular router and infra directories ahead of Phase 2+ probe and Kind cluster implementations.',
+      ],
+      outcome: [
+        'Established a tested Phase 1 FastAPI + SQLite core paired with a responsive React command-center shell.',
+        'Documented real vs. simulated boundaries transparently in README.md.',
+      ],
+      scopeNote:
+        'Implementation boundary: Phase 1 Control Plane core (/api/v1/health, /api/v1/regions, 5-table SQLite schema, 8 Pytest tests, and React/SVG UI shell) is implemented; failover/finops/chaos backend services, region_node, Kubernetes, Terraform, and CI files are currently 0-byte scaffolds for Phases 2–7.',
+      metrics: [
+        {
+          label: 'SQLite Tables',
+          value: '5 Tables',
+          evidence: 'backend/control_plane/app/database.py:210-285',
+        },
+        {
+          label: 'Seeded Regions',
+          value: '2 (50/50 Standby)',
+          evidence: 'backend/control_plane/app/database.py:299-322',
+        },
+        {
+          label: 'Verified Tests',
+          value: '8 Pytest Specs',
+          evidence: 'backend/control_plane/tests/test_api.py',
+        },
+      ],
+      stack: [
+        'Python',
+        'FastAPI',
+        'SQLite WAL',
+        'Pydantic v2',
+        'React',
+        'Vite',
+        'Tailwind CSS',
+        'SVG',
+        'Pytest',
+      ],
+      repoUrl: 'https://github.com/Mr-Faisal-0/SovereignMesh',
+      demoUrl: null,
+      screenshot: null,
+    },
+    {
+      id: 'aegisquant',
+      title: 'Aegisquant',
+      tagline: 'Sovereign Wealth Risk & Fraud Intelligence Terminal',
+      role: 'Sole Developer — ML Scoring, Explainability, RAG Analyst & Full-Stack',
+      status: 'Full-Stack Prototype (Synthetic Data) · CI Passing',
+      featured: false,
+      order: 4,
+      architectureType: 'risk-terminal',
+      summary:
+        'Full-stack institutional risk and anomaly surveillance prototype combining scikit-learn risk scoring, additive Shapley-style logit attribution, PSI/KS feature drift telemetry, and a grounded document research analyst.',
+      problem:
+        'Risk investigators reviewing high-value cross-border transfers need model predictions paired with transparent feature-level attributions, distribution drift indicators, and grounded policy citations rather than opaque risk scores.',
+      approach:
+        'Built a FastAPI + SQLite + scikit-learn backend servicing a 7-page React/Recharts terminal, training calibrated classifiers on synthetic domain features and pairing predictions with deterministic logit decomposition and sanitized policy retrieval.',
+      engineering: [
+        'Trains and persists via joblib three scikit-learn models (LogisticRegression, GradientBoostingClassifier, RandomForestClassifier) on 1,400 synthetically generated samples across 8 domain features (notional log-amount, corridor hops, sanctions proximity, velocity z-score, counterparty age, jurisdiction opacity, off-hours flag, UBO opacity).',
+        'Computes exact additive linear logit feature contributions (compute_shap) for the production LogisticRegression model, summing within < 0.02 of predicted probability.',
+        'Monitors feature distribution shifts via z-shift-derived PSI and KS metrics against the training baseline (Nominal, Watch, Drift) and exposes ROC-AUC, PR-AUC, F1, confusion matrix, and Brier calibration.',
+        'Implements a grounded AI Research Analyst (backend/services/analyst.py) performing lexical token-overlap retrieval over SQLite governance documents and sanitized .txt/.md uploads, with deterministic synthesis and optional Anthropic Claude API integration.',
+      ],
+      implementation: [
+        '7-page React + Tailwind + Recharts interface: Executive Overview, Transaction Intelligence, Fraud Investigation, Portfolio Risk, AI Research Analyst, Model Intelligence, and System Settings.',
+        'SQLite repository managing seeded institutional transactions, investigation notes with HTML stripping, analyst corpus documents, and admin-token-protected model retraining.',
+        'GitHub Actions workflow (.github/workflows/deploy-pages.yml) running Ruff linting, Pytest integration tests (backend/tests/test_api.py), and Vite frontend builds.',
+      ],
+      decisions: [
+        'Selected LogisticRegression as the primary attribution model so feature contributions sum cleanly to probability deltas without heavy external Shapley computation overhead.',
+        'Sanitized all user-uploaded documents and analyst notes to strip untrusted HTML/script payloads prior to persistence and retrieval.',
+        'Provided deterministic grounded synthesis as default so the analyst operates without external API keys.',
+      ],
+      outcome: [
+        'Delivered a tested FastAPI + React full-stack prototype with passing Pytest integration tests and Ruff lint checks in GitHub Actions.',
+        'Demonstrated end-to-end ML scoring, feature attribution, drift tracking, and grounded document querying on synthetic financial risk scenarios.',
+      ],
+      scopeNote:
+        'Evidence disclosure: all training data (1,400 samples via fixed RNG seed), transaction records, and fund sleeves are synthetic/seeded for prototype demonstration—not real financial performance or live fraud telemetry. No hosted backend is attached to the repository’s static GitHub Pages build.',
+      metrics: [
+        {
+          label: 'Sklearn Classifiers',
+          value: '3 Models (Joblib)',
+          evidence: 'backend/services/ml_engine.py:498-531',
+        },
+        {
+          label: 'Risk Feature Space',
+          value: '8 Domain Signals',
+          evidence: 'backend/services/ml_engine.py:381-390',
+        },
+        {
+          label: 'Synthetic Dataset',
+          value: '1,400 Samples',
+          evidence: 'backend/services/ml_engine.py:463',
+        },
+      ],
+      stack: [
+        'Python',
+        'FastAPI',
+        'Scikit-learn',
+        'Joblib',
+        'NumPy',
+        'Pandas',
+        'SQLite',
+        'React',
+        'Recharts',
+        'Tailwind CSS',
+        'Pytest',
+        'Ruff',
+      ],
+      repoUrl: 'https://github.com/Mr-Faisal-0/Aegisquant',
+      // GitHub Pages static build currently has VITE_API_BASE_URL unset and shows
+      // "Backend Telemetry Unavailable" without a hosted API server.
+      demoUrl: null,
+      screenshot: null,
     },
   ],
 
-  // ── Approach ──────────────────────────────────────────────────────────────
-  // Draft copy describing a way of working. Reword anything that doesn’t match
-  // how you actually work.
+  credentials: [
+    {
+      id: 'ibm-skillsbuild-ai-2025',
+      name: 'Getting Started with Artificial Intelligence',
+      issuer: 'IBM SkillsBuild',
+      category: 'Course completions',
+      completionDate: '2025',
+      certificateImage: null,
+      verificationUrl: null,
+      description:
+        'Foundational artificial intelligence course completion covering core AI concepts, machine learning workflows, and practical applications.',
+      supportingEvidence: 'Owner-verified course completion record (2025).',
+    },
+    {
+      id: 'django-hackathon-2025',
+      name: '2nd Place — Django Hackathon',
+      issuer: 'Navkis College of Engineering',
+      category: 'Competitions & hackathons',
+      completionDate: '2025',
+      certificateImage: null,
+      verificationUrl: null,
+      description:
+        'Secured 2nd place in a collegiate Django web engineering hackathon hosted at Navkis College of Engineering.',
+      supportingEvidence: 'Owner-verified competition placement (2025).',
+    },
+    {
+      id: 'team-vortex-ideation-2026',
+      name: '3rd Round Participant — Ideation Program',
+      issuer: 'Team Vortex',
+      category: 'Other recognitions',
+      completionDate: '2026',
+      certificateImage: null,
+      verificationUrl: null,
+      description:
+        'Advanced to and participated in the 3rd round of the Team Vortex Ideation Program.',
+      supportingEvidence: 'Owner-verified program participation record (2026).',
+    },
+  ],
+
+  education: {
+    id: 'vtu-be-aiml',
+    degree: 'B.E. — Artificial Intelligence & Machine Learning',
+    field: 'Artificial Intelligence & Machine Learning',
+    institution: 'Navkis College of Engineering',
+    institutionNote: 'An initiative of Sri M. S. Ramaiah',
+    university: 'Visvesvaraya Technological University',
+    dates: '2023–2027',
+    status: 'In Progress',
+    cgpa: '7.8 / 10',
+    location: 'Karnataka, India',
+  },
+
+  // Intentionally empty until verified employment or internship entries exist.
+  // Keeping this empty hides the Experience section and its nav link cleanly.
+  experience: [],
+
   approach: [
     {
+      number: '01',
       title: 'Frame',
       summary:
-        'Start with the decision the system has to support and the cost of getting it wrong. Agree what “good” means before touching a model.',
+        'Understand the problem, define requirements, identify constraints, and determine what success means before writing a line of model or UI code.',
+      projectLinkLabel: 'Applied in SkillZen AI & Obsidian Sentinel',
+      projectEvidence:
+        'Separated hard eligibility gates from continuous ranking in SkillZen AI and enforced LAB_SIMULATION_ONLY safety constraints in Obsidian Sentinel.',
     },
     {
+      number: '02',
       title: 'Build',
       summary:
-        'Begin with the simplest baseline that could work, keep the data pipeline reproducible, and add complexity only when the baseline fails.',
+        'Design the data flow, choose appropriate technologies, develop the system, and implement a clean baseline before adding model complexity.',
+      projectLinkLabel: 'Applied in Aegisquant & Sovereign Mesh',
+      projectEvidence:
+        'Structured SQLite schemas, strict Pydantic contracts, and reproducible scikit-learn pipelines before layering interactive dashboards.',
     },
     {
+      number: '03',
       title: 'Evaluate',
       summary:
-        'Test against held-out data and the cases that matter most, not just the average. Report what the system gets wrong as plainly as what it gets right.',
+        'Test assumptions, inspect outputs, validate models, identify failure cases, and document real limitations as plainly as strengths.',
+      projectLinkLabel: 'Applied in Obsidian Sentinel & Aegisquant',
+      projectEvidence:
+        'Backed detection rules, API security guards, logit attributions, and drift calculations with Pytest integration suites.',
     },
     {
+      number: '04',
       title: 'Ship',
       summary:
-        'Package it so other people can run, monitor and maintain it, and keep watching it once real users arrive.',
+        'Deliver usable software, document implementation decisions and setup steps clearly, and make the codebase maintainable by another engineer.',
+      projectLinkLabel: 'Applied across all four repositories',
+      projectEvidence:
+        'Provided reproducible local run instructions, environment templates, CI workflows, and transparent real-vs-simulated disclosures.',
     },
   ],
 
-  // ── Experience ────────────────────────────────────────────────────────────
-  // ADD / REMOVE / REORDER: one `{ ... }` block per role, newest first.
-  // An entry appears once organization, title and start are filled in.
-  experience: [
-    {
-      organization: 'ADD_ORGANIZATION',
-      title: 'ADD_JOB_TITLE',
-      start: '', // e.g. 'Jun 2024'
-      end: '', // '' = Present
-      location: '',
-      highlights: [], // e.g. ['Built X that did Y']
-    },
-  ],
-
-  // ── Skills ────────────────────────────────────────────────────────────────
-  // Only list what you can speak to in an interview. A category with no items
-  // is hidden on the live site.
   skills: [
-    { category: 'Machine Learning', items: [] },
-    { category: 'Data & Engineering', items: [] },
-    { category: 'Tools', items: [] },
+    {
+      id: 'programming',
+      category: 'Programming',
+      items: ['Python', 'Java', 'C', 'C++'],
+    },
+    {
+      id: 'ai-ml',
+      category: 'AI & Machine Learning',
+      items: [
+        'Natural Language Processing',
+        'Supervised Learning',
+        'Unsupervised Learning',
+        'Deep Learning',
+        'Recommendation Systems',
+        'TF-IDF',
+        'Cosine Similarity',
+        'Model Training & Validation',
+      ],
+    },
+    {
+      id: 'web-backend',
+      category: 'Web & Backend',
+      items: ['Flask', 'React', 'HTML5', 'CSS3', 'Backend API Development'],
+    },
+    {
+      id: 'databases',
+      category: 'Databases',
+      items: ['MySQL', 'MongoDB', 'Database Design'],
+    },
+    {
+      id: 'cs-fundamentals',
+      category: 'Computer Science Fundamentals',
+      items: [
+        'Data Structures & Algorithms',
+        'Object-Oriented Programming',
+        'Algorithms Design & Analysis',
+        'DBMS',
+        'Operating Systems',
+        'Computer Networks',
+        'Cloud Computing & Security',
+      ],
+    },
+    {
+      id: 'professional',
+      category: 'Professional Skills',
+      items: [
+        'Analytical Problem Solving',
+        'Critical Thinking',
+        'Strategic Thinking',
+        'Decision-Making',
+        'Project Ownership',
+        'Accountability',
+        'Team Collaboration',
+        'Communication',
+        'Adaptability',
+      ],
+    },
+    {
+      id: 'spoken-languages',
+      category: 'Spoken Languages',
+      items: ['English', 'Spanish', 'Kannada', 'Urdu', 'Hindi'],
+    },
   ],
 
-  // ── About ─────────────────────────────────────────────────────────────────
-  // Add more strings to grow this. Keep it factual and specific.
   about: {
     paragraphs: [
-      'I’m Mohammed Faisal Pasha, an AI/ML engineer based between Hassan and Bangalore. I’m looking for my next role and available to start immediately.',
+      'I’m Mohammed Faisal Pasha, an Artificial Intelligence and Machine Learning engineering student with a strong interest in building practical software systems. My work brings together machine learning, data-driven problem solving, and full-stack development.',
+      'I enjoy understanding how systems work, translating ideas into implementations, and continuously improving through hands-on projects.',
+    ],
+    focusAreas: [
+      'Applied Machine Learning & NLP Pipelines',
+      'Full-Stack Python (Flask / FastAPI) & React Systems',
+      'Explainable Scoring, Validation & Reliable Architecture',
     ],
   },
 
-  // ── Contact ───────────────────────────────────────────────────────────────
   contact: {
+    headline: 'Have a meaningful problem to solve? Let’s talk.',
     invitation:
-      'If you’re hiring for an AI/ML role, or want to talk through a problem, send me a note. Email is the quickest way to reach me.',
+      'I’m actively seeking entry-level AI/ML engineering and software roles in Bangalore or remote teams. Email is the fastest way to start a conversation.',
   },
 };

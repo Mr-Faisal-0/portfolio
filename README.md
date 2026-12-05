@@ -1,139 +1,236 @@
-# Mohammed Faisal Pasha — Portfolio
+# Mohammed Faisal Pasha — AI & Machine Learning Portfolio
 
-A static, single-page portfolio built with Vite, React and TypeScript. No backend, no CMS, no database. All personal content lives in **one file**:
+A static, single-page personal engineering portfolio built with **Vite**, **React**, **TypeScript**, semantic HTML, modern CSS custom properties, and original inline SVG architecture diagrams. No backend, CMS, database, or runtime tracking is required.
 
-```
-src/data/portfolio.ts
-```
+---
 
-## Preview locally
+## 1. Portfolio Overview & Design Direction
 
-Requires Node 20.19 or newer (Node 22 recommended; the deploy workflow uses 22).
+- **Title:** `APPLIED INTELLIGENCE, MADE USEFUL.`
+- **Owner:** Mohammed Faisal Pasha — Artificial Intelligence & Machine Learning Engineer (entry-level candidate pursuing B.E. AI & ML, 2023–2027).
+- **Design Direction (*Editorial Studio Journal*):** Archival paper warmth (`#F8F6F0`), deep slate ink (`#0F172A`), disciplined hierarchy (`#334155`), and selective antique gold structural accents (`#C5A059`). Typography pairs self-hosted Latin WOFF2 variable fonts (`Fraunces` for editorial serif headings, `Instrument Sans` for body/UI, `IBM Plex Mono` for technical metadata) on an 8px spacing grid (`60–70ch` prose measure).
+- **Truth-First Architecture:** Every project description, weight, metric, and implementation boundary is backed by verified repository evidence (`docs/content-ledger.md`). Empty professional experience, missing resume PDFs, unverified demos, and missing certificate images remain hidden automatically until genuine assets exist.
+
+---
+
+## 2. Technology Stack & Required Software
+
+- **Framework & Build:** React 19, TypeScript 5.9, Vite 7
+- **Fonts:** `@fontsource-variable/fraunces`, `@fontsource-variable/instrument-sans`, `@fontsource/ibm-plex-mono` (self-hosted Latin WOFF2, `font-display: swap`)
+- **Quality & Validation:** ESLint 9 (`typescript-eslint`, `eslint-plugin-jsx-a11y`, `eslint-plugin-react-hooks`), `esbuild`-backed Node validation scripts
+- **Required Software:**
+  - **Node.js `>= 20.19`** (Node 22 LTS recommended; `.github/workflows/deploy.yml` uses Node 22)
+  - **npm `>= 10`**
+  - **Git**
+
+---
+
+## 3. Installation, Local Development & Quality Commands
 
 ```bash
+# 1. Install local project dependencies
 npm install
-npm run dev        # live preview at http://localhost:5173
+
+# 2. Start local development server (http://localhost:5173)
+npm run dev
+
+# 3. TypeScript static checking
+npm run typecheck
+
+# 4. ESLint + JSX accessibility checks
+npm run lint
+
+# 5. WCAG 2.2 AA theme contrast audit across all 6 palettes
+npm run check:contrast
+
+# 6. Single-source content validation (IDs, URLs, placeholders, evidence, assets)
+npm run validate:content
+
+# 7. Run all static checks together
+npm run check
+
+# 8. Build production bundle into dist/
+npm run build
+
+# 9. Preview the production build locally
+npm run preview
 ```
 
-```bash
-npm run build      # type-check + production build into dist/
-npm run preview    # serve the production build locally
+---
+
+## 4. Theme Contrast Verification & Adjustments
+
+Every theme defines four core tokens (`anchor`, `secondary`, `accent`, `canvas`) in `src/theme/themes.ts`. Running `npm run check:contrast` audits **16 semantic foreground/background pairs across all 6 themes** against WCAG 2.2 AA (`>= 4.5:1` for body copy/small badges, `>= 3.0:1` for large display `>= 24px` and interactive UI control boundaries).
+
+### Audited Results & Accessibility Adjustments
+
+Raw gold/sand accents (`#C5A059` `2.27:1`, `#C69B3C` `2.17:1`, `#B5AC9E` `1.70:1`, `#D4AF37` `1.97:1`, `#BFC1C2` `1.64:1`, `#E6D2B5` `1.40:1` on their respective light canvases) and `Pure Quiet Luxury` raw secondary (`#8B7D6B` on `#E8DFD2`, `3.04:1`) **fail WCAG AA body contrast when placed directly as small text on canvas**. To preserve each palette's visual character without shipping inaccessible text:
+
+1. **Accent usage discipline:** Raw `--color-accent` is restricted strictly to decorative rules, subtle accents, and badge/button fills paired with `--text-on-accent` (the high-contrast dark anchor ink: `4.85:1` to `10.96:1` across all 6 themes).
+2. **Semantic ink & control derivation (`ensureContrast` in `src/theme/themes.ts`):**
+   - `--text-secondary` mixes toward `anchor` where raw secondary falls below `4.7:1` (`Pure Quiet Luxury` adjusts `#8B7D6B` → `#645B50`, `5.05:1` on canvas / `4.71:1` on tinted surface).
+   - `--accent-ink` derives an accessible dark-shifted accent ink (`>= 4.95:1` on all light surfaces across all 6 themes) for small mono tags and links.
+   - `--accent-display` (`>= 3.35:1`) and `--border-strong` (`>= 3.45:1`) guarantee WCAG AA compliance for large headings and interactive borders/controls.
+   - Re-run `npm run check:contrast` after any palette edit to verify zero violations.
+
+---
+
+## 5. Project Directory Structure
+
+```text
+.
+├── .github/workflows/deploy.yml   # Official GitHub Pages Actions workflow
+├── docs/
+│   ├── content-ledger.md          # Factual source-to-site audit
+│   ├── implementation-plan.md     # Approved architecture & design plan
+│   └── walkthrough.md             # Multi-viewport browser QA & screenshots
+├── public/
+│   ├── favicon.svg                # Monogram site icon
+│   └── og-image.png               # 1200x630 social preview image
+├── scripts/
+│   ├── check-theme-contrast.mjs   # WCAG 2.2 AA checker for all 6 themes
+│   └── validate-portfolio.mjs     # Content integrity & evidence validator
+├── src/
+│   ├── components/                # Section & UI components (Welcome -> Footer)
+│   ├── data/
+│   │   ├── portfolio.ts           # SINGLE SOURCE OF TRUTH for all content
+│   │   └── types.ts               # TypeScript data contracts
+│   ├── hooks/                     # Scroll direction, reduced motion, IO reveal
+│   ├── lib/content.ts             # Visibility rules, URL helpers, milestones
+│   ├── styles/                    # fonts.css, tokens.css, global.css, components.css
+│   ├── theme/themes.ts            # 6 palettes + activeTheme configuration
+│   ├── App.tsx                    # Single-page landmark composition
+│   └── main.tsx                   # Font imports, theme hydration, React root
+├── index.html
+├── eslint.config.js
+├── tsconfig.json
+└── vite.config.ts                 # VITE_BASE_PATH + metadata/JSON-LD injection
 ```
 
-`npm run dev` shows unfinished entries as dashed "Placeholder" boxes so you can see where content goes. `npm run build` **hides** every entry that is still a placeholder, and hides any section left with nothing to show (including its nav link). What you see in dev is not what visitors see until the placeholders are filled in.
+---
 
-## Editing content
+## 6. Editing Portfolio Content (`src/data/portfolio.ts`)
 
-Open `src/data/portfolio.ts`. Every block has a comment above it.
-
-| To change | Edit |
-| --- | --- |
-| Name, role, location, email, GitHub, LinkedIn | `person` |
-| Hero headline, intro, availability line | `hero` (set `showAvailability: false` to hide the status line) |
-| Section titles and blurbs | `text` |
-| Show or hide a whole section | `sections` (`false` hides it) |
-| Colour palette | `site.theme` |
-| Page title, description, social preview | `site` |
+All personal details, projects, credentials, education, skills, approach steps, and contact links live in **`src/data/portfolio.ts`**. After making changes, run `npm run check` to validate structure and contrast.
 
 ### Add a project
-
-Copy one `{ ... }` block inside `projects` and fill it in:
-
+Add a new object inside `portfolio.projects`:
 ```ts
 {
-  id: 'my-project',                // unique, no spaces
-  title: 'Project name',
-  description: 'What it does and why it matters, in one or two sentences.',
-  role: 'Sole developer',
-  technologies: ['Python', 'PyTorch'],
-  repoUrl: 'https://github.com/Mr-Faisal-0/my-project',
-  demoUrl: 'https://example.com',  // optional, shown as a separate "Live demo" link
-  impact: 'Real, measured result', // optional, only add numbers you can back up
-},
+  id: 'my-ml-system',                // unique URL-safe ID
+  title: 'Project Title',
+  tagline: 'Concise subtitle',
+  role: 'Sole Developer',
+  status: 'Implemented',
+  featured: false,
+  order: 5,
+  architectureType: 'risk-terminal', // 'recommendation' | 'security-pipeline' | 'control-plane' | 'risk-terminal'
+  summary: 'Two-sentence evidence-backed summary.',
+  problem: 'Context and problem statement.',
+  approach: 'How the problem was decomposed.',
+  engineering: ['Key model/algorithm detail.'],
+  implementation: ['What was built end to end.'],
+  decisions: ['Architectural trade-off.'],
+  outcome: ['Verified output or test coverage.'],
+  metrics: [
+    { label: 'Dataset', value: '1,400 Rows', evidence: 'ml_engine.py:463' },
+  ],
+  stack: ['Python', 'FastAPI'],
+  repoUrl: 'https://github.com/Mr-Faisal-0/my-ml-system',
+  demoUrl: null,                     // Set to verified https:// URL only when live
+  screenshot: null,                  // Optional filename inside public/
+}
 ```
 
-A project is shown only when it has a title, a description and a real `https://github.com/owner/repo` URL, and none of its fields still contains `ADD_…`.
+### Remove or hide a project
+- Delete its object from `portfolio.projects`, **or** add `hidden: true` to hide it without losing the entry.
 
-- **Remove:** delete its block, or add `hidden: true` to keep it for later.
-- **Reorder:** move the block up or down. The order in the file is the order on the page.
-- **Feature:** put `featured: true` on the one you want shown large. Remove it from the others. If none is flagged, the first visible project leads.
+### Reorder projects
+- Change the numeric `order` property (`1`, `2`, `3`, …) on each project object.
 
-### Add an experience entry
+### Select the featured project
+- Set `portfolio.featuredProjectId` to the target project’s `id` (and optionally `featured: true` on that object). All other visible projects render in the horizontal carousel below it.
 
-Copy a block inside `experience`, newest first:
+### Add a live demo
+- Set `demoUrl: 'https://your-verified-demo.example.com'` on that project. Leave `null` if no independently working live demo exists.
 
+### Add experience
+Add entries to `portfolio.experience`. While `experience` is empty (`[]`), both the Experience section and its header link remain automatically hidden:
 ```ts
 {
-  organization: 'Company name',
-  title: 'Job title',
-  start: 'Jun 2024',
-  end: '',                  // '' shows "Present"
-  location: 'Bangalore',    // optional
-  highlights: ['Something you built or changed, stated factually.'],
-},
+  id: 'company-role-2026',
+  organization: 'Company Name',
+  title: 'AI/ML Engineering Intern',
+  start: 'Jun 2026',
+  end: null,                         // null renders "Present"
+  location: 'Bangalore, India',
+  highlights: ['Factual, verifiable engineering contribution.'],
+}
 ```
 
-An entry appears once `organization`, `title` and `start` are filled in. Remove, hide (`hidden: true`) and reorder it exactly like a project.
+### Add education milestones
+- Update `portfolio.education` for degree details (`degree`, `institution`, `university`, `dates`, `status`, `cgpa`).
+- The **Education & Milestones Ledger** automatically merges `portfolio.education` and `portfolio.credentials` into chronological order—no duplicate milestone list is needed.
 
-### Skills, approach and about
+### Add a certification or achievement
+Add an entry to `portfolio.credentials` using one of the three strict categories:
+- `'Course completions'` (for verified courses/certifications)
+- `'Competitions & hackathons'` (for hackathon placements)
+- `'Other recognitions'` (for program participation/honors)
 
-- `skills`: add strings to each category's `items`. Rename or add categories freely. Categories with no items are hidden on the live site.
-- `approach`: four draft steps (Frame, Build, Evaluate, Ship). Reword anything that doesn't match how you work.
-- `about.paragraphs`: add or remove strings.
+Leave `certificateImage: null` and `verificationUrl: null` unless you have genuine files/URLs.
 
-### Resume
+### Add certificate images
+1. Place the image file in `public/certificates/example.webp` (or `.png` / `.jpg`).
+2. Set `certificateImage: 'certificates/example.webp'` on the corresponding credential in `src/data/portfolio.ts`.
+3. The card thumbnail and accessible keyboard/Escape lightbox activate automatically.
 
-Leave `person.resume` as `''` and every Resume button disappears. To enable it, either:
+### Configure the resume
+- **Local PDF:** Place your verified PDF at `public/resume.pdf` and set `person.resume: 'resume.pdf'` in `src/data/portfolio.ts`.
+- **External URL:** Set `person.resume: 'https://...'`.
+- **Hide everywhere:** Keep `person.resume: null`.
 
-- put your file at `public/resume.pdf` and set `resume: 'resume.pdf'`, or
-- set `resume` to a full `https://…` link.
+### Configure email and social links
+- Edit `person.email`, `person.altEmail`, `person.github`, and `person.linkedin` inside `src/data/portfolio.ts`. Never store phone numbers in `portfolio.ts` or metadata.
 
-### Themes
+---
 
-Set `site.theme` to one of: `sovereign-trust` (default), `heritage-estate`, `pure-quiet-luxury`, `imperial-reserve`, `monolith-executive`, `royal-sapphire`. Palettes are defined at the top of `src/styles.css` if you want to adjust one.
+## 7. Themes
 
-## Publishing on GitHub Pages
+### Switch the active theme
+Update `activeTheme` in `src/theme/themes.ts` (or `portfolio.site.activeTheme` in `src/data/portfolio.ts`) to any of the six keys:
+- `'sovereign-trust'` *(default)*
+- `'heritage-estate'`
+- `'pure-quiet-luxury'`
+- `'imperial-reserve'`
+- `'monolith-executive'`
+- `'royal-sapphire'`
 
-1. Push this project to a GitHub repository (default branch `main` or `master`).
-2. In the repository, open **Settings → Pages**. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. Push a commit to the default branch. The workflow in `.github/workflows/deploy.yml` builds the site and deploys it. You can also run it from the **Actions** tab (**Run workflow**).
-4. Your site appears at `https://<username>.github.io/<repo>/`, or at `https://<username>.github.io/` if the repository is named `<username>.github.io`.
+### Add or edit a theme
+Add a `buildTheme(id, name, description, { anchor, secondary, accent, canvas })` entry inside `themes` in `src/theme/themes.ts`, add its key to `ThemeName`, and run `npm run check:contrast` to verify all 16 semantic pairs pass WCAG 2.2 AA.
 
-Commit `package-lock.json` (created by `npm install`) so deploys use exactly the versions you tested.
+---
 
-### Root site or repository subpath
+## 8. GitHub Pages Deployment
 
-`vite.config.ts` sets `base: './'`, so all asset URLs are relative. The same build works at the root of a `username.github.io` site **and** under a repository subpath with no change. If you ever need absolute paths, build with `VITE_BASE=/repo-name/ npm run build`.
+### Base path (`VITE_BASE_PATH`) — Root vs. Subpath
+`vite.config.ts` reads `process.env.VITE_BASE_PATH || './'`, and all `public/` asset URLs resolve via `import.meta.env.BASE_URL`:
+- **Repository subpath** (`https://mr-faisal-0.github.io/portfolio/`): build with `VITE_BASE_PATH=/portfolio/ npm run build` (automated in CI).
+- **User-site root** (`https://mr-faisal-0.github.io/`): build with `VITE_BASE_PATH=/ npm run build`.
+- **Portable relative build:** `npm run build` defaults to `./`, working across preview and static mounts.
 
-The site is a single page with `#hash` navigation, so there are no routes to break on refresh.
+### GitHub Repository Configuration
+1. Open the GitHub repository (`https://github.com/Mr-Faisal-0/portfolio`).
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment → Source**, choose **GitHub Actions**.
 
-### Social preview
+### Automated Workflow (`.github/workflows/deploy.yml`)
+- Triggers on pushes to `main` and manual `workflow_dispatch`.
+- Permissions: `contents: read`, `pages: write`, `id-token: write`.
+- Uses Node 22 with npm caching (`npm ci`), runs `npm run check` (`typecheck`, `lint`, `check:contrast`, `validate:content`), builds with dynamic `VITE_BASE_PATH`, uploads `dist/`, and deploys via `actions/deploy-pages@v4`.
 
-After the first deploy, set `site.siteUrl` to your full site URL (for example `https://mr-faisal-0.github.io/portfolio/`). To add a preview image, place a 1200 × 630 image in `public/` and set `site.socialImage` to its filename. Without `siteUrl`, the page still has a title and description, but link-preview tools will not get an image or canonical URL.
-
-## Placeholders still to fill in
-
-All are in `src/data/portfolio.ts`:
-
-- `projects`: title, description, role, technologies and `repoUrl` for the featured project and the others (impact only if you have real numbers)
-- `experience`: organization, title, dates, highlights
-- `skills`: items for each category
-- `person.resume`: file or URL
-- `site.siteUrl` and `site.socialImage`: after deploying
-- Review the draft copy in `approach`, `about` and `hero.intro`, and edit it so every sentence is something you stand behind
-
-## Project layout
-
-```
-src/data/portfolio.ts   all editable content
-src/data/types.ts       the shape of that content
-src/lib/content.ts      decides what is shown or hidden
-src/components/         one component per section
-src/styles.css          tokens, themes and layout
-vite.config.ts          build config, injects page metadata
-.github/workflows/      GitHub Pages deployment
-```
-
-## Accessibility notes
-
-Semantic landmarks and headings, a skip link, a keyboard-operable mobile menu (Escape closes it), visible focus rings, links that say where they go and that they open a new tab, and no animation when the visitor has asked for reduced motion.
+### Post-Deployment Verification
+After GitHub Actions finishes:
+1. Confirm the `deploy` job shows the live `https://mr-faisal-0.github.io/portfolio/` URL.
+2. Verify HTTP `200`, inspect the rendered page and assets (`/portfolio/assets/*`, `/portfolio/favicon.svg`, `/portfolio/og-image.png`), and test navigation and console cleanliness.
+3. Once live and verified, set `site.canonicalUrl: 'https://mr-faisal-0.github.io/portfolio/'` in `src/data/portfolio.ts` so `<link rel="canonical">` and Open Graph `og:url` / `og:image` point to the live domain.

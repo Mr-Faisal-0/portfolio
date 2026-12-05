@@ -1,122 +1,192 @@
-export type ThemeName =
-  | 'sovereign-trust'
-  | 'heritage-estate'
-  | 'pure-quiet-luxury'
-  | 'imperial-reserve'
-  | 'monolith-executive'
-  | 'royal-sapphire';
+import type { ThemeName } from '../theme/themes';
+
+export interface ProjectMetric {
+  label: string;
+  value: string;
+  /** Primary repository file, configuration, or test backing this metric. */
+  evidence: string;
+}
+
+export type ProjectArchitectureKind =
+  | 'recommendation'
+  | 'security-pipeline'
+  | 'control-plane'
+  | 'risk-terminal';
 
 export interface Project {
-  /** Unique, URL-safe id. Only used as a React key and to seed the card graphic. */
   id: string;
   title: string;
-  /** One or two sentences: what it does and why it matters. */
-  description: string;
-  /** Your role on the project, e.g. "Sole developer". Leave '' to hide. */
+  tagline: string;
   role: string;
-  technologies: string[];
-  /** Must be a real https://github.com/<owner>/<repo> URL or the project stays hidden. */
+  status: string;
+  featured: boolean;
+  order: number;
+  architectureType: ProjectArchitectureKind;
+  /** Concise summary visible on cards and case study leads. */
+  summary: string;
+  /** 01 — CONTEXT */
+  problem: string;
+  /** 02 — APPROACH */
+  approach: string;
+  /** 03 — ENGINEERING */
+  engineering: string[];
+  /** 04 — IMPLEMENTATION */
+  implementation: string[];
+  /** Key architectural trade-offs and decisions. */
+  decisions: string[];
+  /** 05 — OUTCOME */
+  outcome: string[];
+  /** Explicit implementation boundary or repository scope caveat. */
+  scopeNote?: string;
+  metrics: ProjectMetric[];
+  stack: string[];
   repoUrl: string;
-  /** Optional live demo. Shown as a separate, labelled link. */
-  demoUrl?: string;
-  /** Optional measured result. Only fill in numbers you can back up. */
-  impact?: string;
-  /** Show this project as the large lead card. If none is flagged, the first one leads. */
-  featured?: boolean;
-  /** Set true to hide an entry without deleting it. */
+  /** Set only when an independently functioning live deployment is verified. */
+  demoUrl?: string | null;
+  /** Optional real screenshot path in public/ (never use conceptual SVG as screenshot). */
+  screenshot?: string | null;
   hidden?: boolean;
 }
 
+export type CredentialCategory =
+  | 'Course completions'
+  | 'Competitions & hackathons'
+  | 'Other recognitions';
+
+export interface Credential {
+  id: string;
+  name: string;
+  issuer: string;
+  category: CredentialCategory;
+  completionDate: string;
+  certificateImage: string | null;
+  verificationUrl: string | null;
+  description: string;
+  supportingEvidence: string;
+  hidden?: boolean;
+}
+
+export interface EducationEntry {
+  id: string;
+  degree: string;
+  field: string;
+  institution: string;
+  institutionNote?: string;
+  university: string;
+  dates: string;
+  status: 'In Progress' | 'Completed';
+  cgpa: string;
+  location?: string;
+}
+
 export interface ExperienceEntry {
+  id: string;
   organization: string;
   title: string;
-  /** Free text, e.g. "Jun 2024". */
   start: string;
-  /** Free text. Leave '' for a current role (shown as "Present"). */
-  end?: string;
+  end?: string | null;
   location?: string;
-  /** Selected contributions. Keep them factual. */
   highlights: string[];
   hidden?: boolean;
 }
 
 export interface SkillGroup {
+  id: string;
   category: string;
   items: string[];
 }
 
 export interface ApproachStep {
+  number: string;
   title: string;
   summary: string;
+  projectLinkLabel: string;
+  projectEvidence: string;
 }
 
 export interface SectionText {
+  index: string;
   label: string;
   heading: string;
   blurb?: string;
 }
 
-export interface Portfolio {
+export interface PortfolioData {
   site: {
-    /** <title> and social title. */
+    portfolioTitle: string;
     title: string;
-    /** Meta description (aim for under 160 characters). */
     description: string;
-    /** Full public URL once deployed, e.g. https://username.github.io/repo/. Needed for social previews. */
-    siteUrl: string;
-    /** Path inside /public to a 1200x630 image, e.g. 'og-image.png'. Leave '' for none. */
-    socialImage: string;
-    theme: ThemeName;
+    /** Populate only after live GitHub Pages deployment is verified HTTP 200. */
+    canonicalUrl: string | null;
+    /** Path inside public/, e.g. 'og-image.png'. */
+    socialImage: string | null;
+    activeTheme: ThemeName;
     language: string;
   };
   person: {
     name: string;
-    /** Short wordmark in the header. Falls back to name. */
-    wordmark?: string;
+    wordmark: string;
     role: string;
+    positioning: string;
     location: string;
-    email: string;
-    /** Optional second address, shown smaller under the main one. */
-    altEmail?: string;
-    github: string;
-    linkedin: string;
-    /** '' hides every Resume button. Absolute URL, or a file in /public such as 'resume.pdf'. */
-    resume: string;
-  };
-  hero: {
-    tagline: string;
-    headline: string;
-    /** A phrase inside the headline to highlight. Ignored if the headline does not contain it. */
-    emphasis: string;
-    intro: string;
+    timezone: string;
     availability: string;
     showAvailability: boolean;
+    email: string;
+    altEmail: string | null;
+    github: string;
+    linkedin: string;
+    /** Keep null until genuine verified resume PDF exists in public/. */
+    resume: string | null;
   };
-  /** Set a section to false to force it hidden. Sections without content hide themselves. */
+  welcome: {
+    displayWord: string;
+    eyebrow: string;
+    subtitle: string;
+    phrase: string;
+    scrollCue: string;
+  };
+  hero: {
+    eyebrow: string;
+    headline: string;
+    emphasis: string;
+    supportingCopy: string;
+    figureCaption: string;
+  };
   sections: {
+    welcome: boolean;
     work: boolean;
+    credentials: boolean;
     approach: boolean;
     experience: boolean;
+    education: boolean;
     skills: boolean;
     about: boolean;
     contact: boolean;
   };
   text: {
     work: SectionText;
+    credentials: SectionText;
     approach: SectionText;
     experience: SectionText;
+    education: SectionText;
     skills: SectionText;
     about: SectionText;
     contact: SectionText;
   };
+  featuredProjectId: string;
   projects: Project[];
-  approach: ApproachStep[];
+  credentials: Credential[];
+  education: EducationEntry;
   experience: ExperienceEntry[];
+  approach: ApproachStep[];
   skills: SkillGroup[];
   about: {
     paragraphs: string[];
+    focusAreas: string[];
   };
   contact: {
+    headline: string;
     invitation: string;
   };
 }

@@ -1,34 +1,41 @@
 import { portfolio } from '../data/portfolio';
-import { experienceItems, visible } from '../lib/content';
-import { GhostNote, SectionHead } from './SectionHead';
+import { useIntersectionReveal } from '../hooks/useIntersectionReveal';
+import { sectionVisibility, visibleExperience } from '../lib/content';
+import { SectionHead } from './SectionHead';
 
 export function Experience() {
-  if (!visible.experience) return null;
-  const hasGhost = experienceItems.some((e) => e.placeholder);
+  const { ref, revealed } = useIntersectionReveal<HTMLElement>();
+
+  // Section and nav item remain hidden when no verified experience entries exist.
+  if (!sectionVisibility.experience) return null;
 
   return (
-    <section id="experience" className="section" aria-labelledby="experience-title">
+    <section
+      id="experience"
+      ref={ref}
+      className={`section${revealed ? ' is-revealed' : ''}`}
+      aria-labelledby="experience-title"
+    >
       <div className="wrap">
         <SectionHead id="experience" text={portfolio.text.experience} />
-        {hasGhost ? (
-          <GhostNote>
-            Fill in organization, title and start date for each role in <code>src/data/portfolio.ts</code>.
-          </GhostNote>
-        ) : null}
-        <ol className="timeline">
-          {experienceItems.map(({ entry, placeholder }, i) => (
-            <li key={`${entry.organization}-${i}`} className={`role${placeholder ? ' role--ghost' : ''}`}>
-              <p className="role__dates">
-                {entry.start || 'Start date'} — {entry.end?.trim() ? entry.end : 'Present'}
-                {entry.location ? <span className="role__loc">{entry.location}</span> : null}
-              </p>
-              <div className="role__main">
-                <h3 className="role__title">{entry.title}</h3>
-                <p className="role__org">{entry.organization}</p>
+
+        <ol className="exp-timeline">
+          {visibleExperience.map((entry) => (
+            <li key={entry.id} className="exp-item">
+              <div className="exp-item__dates">
+                <span>
+                  {entry.start} — {entry.end?.trim() ? entry.end : 'Present'}
+                </span>
+                {entry.location ? <span className="exp-item__loc">{entry.location}</span> : null}
+              </div>
+
+              <div className="exp-item__body">
+                <h3 className="exp-item__title">{entry.title}</h3>
+                <p className="exp-item__org">{entry.organization}</p>
                 {entry.highlights.length > 0 ? (
-                  <ul className="role__list">
-                    {entry.highlights.map((h) => (
-                      <li key={h}>{h}</li>
+                  <ul className="editorial-list">
+                    {entry.highlights.map((item) => (
+                      <li key={item}>{item}</li>
                     ))}
                   </ul>
                 ) : null}

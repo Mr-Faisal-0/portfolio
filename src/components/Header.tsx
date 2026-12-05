@@ -1,70 +1,145 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FocusEvent } from 'react';
 import { portfolio } from '../data/portfolio';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useScrollDirection } from '../hooks/useScrollDirection';
 import { navItems, resumeHref } from '../lib/content';
-import { MenuIcon } from './Icons';
+import { ArrowUpRightIcon, MenuIcon } from './Icons';
 
 export function Header() {
-  const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const [activeId, setActiveId] = useState<string>(navItems[0]?.id ?? 'work');
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const reducedMotion = useReducedMotion();
   const resume = resumeHref();
   const { person } = portfolio;
 
-  // Escape closes the mobile menu and returns focus to the toggle.
+  const { hidden, scrolled } = useScrollDirection({
+    topThreshold: 120,
+    downHysteresis: 32,
+    upHysteresis: 18,
+    pinned: menuOpen || focusWithin,
+  });
+
+  // Escape closes mobile navigation and returns focus to the toggle button.
   useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setOpen(false);
+        setMenuOpen(false);
         toggleRef.current?.focus();
       }
     };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
-  // If the window grows to desktop width, reset the mobile menu state.
+  // Reset mobile drawer state when resizing up to desktop layout.
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 860px)');
-    const onChange = () => query.matches && setOpen(false);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
+    const mql = window.matchMedia('(min-width: 900px)');
+    const onChange = () => {
+      if (mql.matches) setMenuOpen(false);
+    };
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
   }, []);
 
-  const close = () => setOpen(false);
+  // Track which primary section is active inside the viewport.
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const sectionIds = navItems.map((item) => item.id);
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleEntries = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visibleEntries[0]?.target.id) {
+          setActiveId(visibleEntries[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -60% 0px', threshold: 0 },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const handleFocus = () => setFocusWithin(true);
+
+  const handleBlur = (event: FocusEvent<HTMLElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setFocusWithin(false);
+    }
+  };
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="site-header">
+    <header
+      className={`site-header${hidden ? ' is-hidden' : ''}${scrolled ? ' is-scrolled' : ''}${
+        reducedMotion ? ' is-static-motion' : ''
+      }`}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+    >
       <div className="wrap site-header__bar">
-        <a className="wordmark" href="#top" onClick={close}>
+        <a className="wordmark" href="#top" onClick={closeMenu}>
           <span className="wordmark__mark" aria-hidden="true" />
-          {person.wordmark ?? person.name}
+          <span className="wordmark__text">{person.wordmark || person.name}</span>
         </a>
 
         <button
           ref={toggleRef}
           type="button"
           className="nav-toggle"
-          aria-expanded={open}
+          aria-expanded={menuOpen}
           aria-controls="primary-nav"
-          onClick={() => setOpen((v) => !v)}
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          onClick={() => setMenuOpen((prev) => !prev)}
         >
-          <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
-          <MenuIcon open={open} />
+          <MenuIcon open={menuOpen} />
         </button>
 
-        <nav id="primary-nav" className={`site-nav${open ? ' is-open' : ''}`} aria-label="Primary">
-          <ul>
-            {navItems.map((item) => (
-              <li key={item.href}>
-                <a href={item.href} onClick={close}>
-                  {item.label}
-                </a>
-              </li>
-            ))}
+        <nav
+          id="primary-nav"
+          ref={navRef}
+          className={`site-nav${menuOpen ? ' is-open' : ''}`}
+          aria-label="Primary navigation"
+        >
+          <ul className="site-nav__list">
+            {navItems.map((item) => {
+              const isActive = activeId === item.id;
+              return (
+                <li key={item.id}>
+                  <a
+                    href={item.href}
+                    className={`site-nav__link${isActive ? ' is-active' : ''}`}
+                    aria-current={isActive ? 'location' : undefined}
+                    onClick={closeMenu}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
             {resume ? (
               <li>
-                <a className="btn btn--sm" href={resume} target="_blank" rel="noopener noreferrer" onClick={close}>
+                <a
+                  className="btn btn--sm btn--outline"
+                  href={resume}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={closeMenu}
+                >
                   Resume
+                  <ArrowUpRightIcon />
                   <span className="sr-only"> (opens in new tab)</span>
                 </a>
               </li>

@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { portfolio } from './src/data/portfolio';
+import { resolveTheme } from './src/theme/themes';
 
 const esc = (value: string) =>
   value
@@ -10,37 +11,71 @@ const esc = (value: string) =>
     .replace(/"/g, '&quot;');
 
 /**
- * Fills the <title>, description and social-preview tags in index.html from
- * src/data/portfolio.ts so the page metadata has a single source of truth.
+ * Injects SEO metadata, conditional canonical URL, Open Graph/Twitter cards,
+ * active theme-color, and verified Person JSON-LD from src/data/portfolio.ts.
  */
-function portfolioMeta(): Plugin {
-  const { site } = portfolio;
+function portfolioMetaPlugin(): Plugin {
+  const { site, person, education } = portfolio;
+  const theme = resolveTheme(site.activeTheme);
 
-  const absolute = (path: string) => {
-    if (!site.siteUrl) return '';
+  const resolveAbsolute = (path: string) => {
+    if (!site.canonicalUrl) return '';
     try {
-      return new URL(path, site.siteUrl.endsWith('/') ? site.siteUrl : `${site.siteUrl}/`).href;
+      const base = site.canonicalUrl.endsWith('/') ? site.canonicalUrl : `${site.canonicalUrl}/`;
+      return new URL(path.replace(/^\.?\/+/, ''), base).href;
     } catch {
       return '';
     }
   };
 
-  const image = site.socialImage ? absolute(site.socialImage) : '';
-  const pageUrl = absolute('./');
+  const canonical = site.canonicalUrl ? resolveAbsolute('./') : '';
+  const basePrefix = (process.env.VITE_BASE_PATH || './').replace(/\/?$/, '/');
+  const ogImage = site.socialImage
+    ? canonical
+      ? resolveAbsolute(site.socialImage)
+      : `${basePrefix}${site.socialImage.replace(/^\.?\/+/, '')}`
+    : '';
 
-  const social = [
+  const canonicalTag = canonical ? `<link rel="canonical" href="${esc(canonical)}" />` : '';
+
+  const socialTags = [
     `<meta property="og:type" content="website" />`,
     `<meta property="og:title" content="${esc(site.title)}" />`,
     `<meta property="og:description" content="${esc(site.description)}" />`,
-    pageUrl ? `<meta property="og:url" content="${esc(pageUrl)}" />` : '',
-    image ? `<meta property="og:image" content="${esc(image)}" />` : '',
-    `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`,
+    canonical ? `<meta property="og:url" content="${esc(canonical)}" />` : '',
+    ogImage ? `<meta property="og:image" content="${esc(ogImage)}" />` : '',
+    ogImage ? `<meta property="og:image:width" content="1200" />` : '',
+    ogImage ? `<meta property="og:image:height" content="630" />` : '',
+    `<meta name="twitter:card" content="${ogImage ? 'summary_large_image' : 'summary'}" />`,
     `<meta name="twitter:title" content="${esc(site.title)}" />`,
     `<meta name="twitter:description" content="${esc(site.description)}" />`,
-    image ? `<meta name="twitter:image" content="${esc(image)}" />` : '',
+    ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}" />` : '',
   ]
     .filter(Boolean)
     .join('\n    ');
+
+  // Strict privacy & truth rule: never emit phone numbers or unverified employers.
+  const personJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: person.name,
+    jobTitle: person.role,
+    description: person.positioning,
+    email: `mailto:${person.email}`,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Bangalore',
+      addressCountry: 'IN',
+    },
+    affiliation: {
+      '@type': 'CollegeOrUniversity',
+      name: `${education.institution} (${education.university})`,
+    },
+    sameAs: [person.github, person.linkedin].filter(Boolean),
+    ...(canonical ? { url: canonical } : {}),
+  };
+
+  const jsonLdTag = `<script type="application/ld+json">${JSON.stringify(personJsonLd)}</script>`;
 
   return {
     name: 'portfolio-meta',
@@ -50,16 +85,17 @@ function portfolioMeta(): Plugin {
         .replaceAll('%SITE_LANG%', esc(site.language))
         .replaceAll('%SITE_TITLE%', esc(site.title))
         .replaceAll('%SITE_DESCRIPTION%', esc(site.description))
-        .replace('<!--SOCIAL_META-->', social);
+        .replaceAll('%THEME_CANVAS%', esc(theme.core.canvas))
+        .replace('<!--CANONICAL_META-->', canonicalTag)
+        .replace('<!--SOCIAL_META-->', socialTags)
+        .replace('<!--JSON_LD-->', jsonLdTag);
     },
   };
 }
 
-// base './' makes every asset URL relative, so the same build works at the
-// root of username.github.io AND under a repository subpath
-// (username.github.io/repo-name/). Override with VITE_BASE=/repo-name/ if you
-// ever need absolute paths.
+// Supports both root-site ('/') and repository-subpath ('/portfolio/') deployments
+// via VITE_BASE_PATH, defaulting to './' so relative assets work everywhere.
 export default defineConfig({
-  base: process.env.VITE_BASE ?? './',
-  plugins: [react(), portfolioMeta()],
+  base: process.env.VITE_BASE_PATH || './',
+  plugins: [react(), portfolioMetaPlugin()],
 });

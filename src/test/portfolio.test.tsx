@@ -1,0 +1,253 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../App';
+import { applyThemeToDocument, themes, type ThemeName } from '../theme/themes';
+
+function mockMatchMedia(reducedMotion = false, desktop = true) {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: query.includes('prefers-reduced-motion')
+      ? reducedMotion
+      : query.includes('min-width')
+        ? desktop
+        : false,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+}
+
+describe('Mohammed Faisal Pasha Portfolio', () => {
+  beforeEach(() => {
+    mockMatchMedia(false, false);
+    vi.restoreAllMocks();
+  });
+
+  it('renders identity, single H1, 4 repositories, hidden empty Experience, and hidden Resume', () => {
+    const { container } = render(<App />);
+
+    // Single H1 invariant
+    const headings = screen.getAllByRole('heading', { level: 1 });
+    expect(headings).toHaveLength(1);
+    expect(headings[0]).toHaveTextContent(
+      'I turn complex data into intelligent systems people can rely on.',
+    );
+
+    // Hidden Experience & Resume invariants
+    expect(document.getElementById('experience')).toBeNull();
+    expect(screen.queryByRole('link', { name: /Resume/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Experience$/i })).toBeNull();
+
+    // Education in-progress & CGPA invariant
+    const edu = document.getElementById('education')!;
+    expect(edu).toBeInTheDocument();
+    expect(within(edu).getByText(/Currently Pursuing \(2023–2027\)/i)).toBeInTheDocument();
+    expect(within(edu).getByText('7.8 / 10')).toBeInTheDocument();
+
+    // Spoken languages present without percentage bars
+    const skills = document.getElementById('skills')!;
+    for (const lang of ['English', 'Spanish', 'Kannada', 'Urdu', 'Hindi']) {
+      expect(within(skills).getByText(lang)).toBeInTheDocument();
+    }
+    expect(skills.querySelectorAll('progress, [role="progressbar"]')).toHaveLength(0);
+
+    // All 4 exact GitHub repo links present with safe external attributes
+    const expectedUrls = [
+      'https://github.com/Mr-Faisal-0/skillzen-ai',
+      'https://github.com/Mr-Faisal-0/ObsidianSentinel-',
+      'https://github.com/Mr-Faisal-0/SovereignMesh',
+      'https://github.com/Mr-Faisal-0/Aegisquant',
+    ];
+    const repoLinks = screen.getAllByRole('link', { name: /View repository/i });
+    expect(repoLinks).toHaveLength(4);
+    expectedUrls.forEach((url, idx) => {
+      expect(repoLinks[idx]).toHaveAttribute('href', url);
+      expect(repoLinks[idx]).toHaveAttribute('target', '_blank');
+      expect(repoLinks[idx]).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    // No nested anchors inside project cards
+    container.querySelectorAll('.project-card a a').forEach(() => {
+      throw new Error('Nested anchor found inside .project-card');
+    });
+
+    // SkillZen AI shows source-verified weights & explanatory diagram caption
+    expect(screen.getByText('40 / 30 / 20 / 10%')).toBeInTheDocument();
+    expect(screen.getByText(/not a live application screenshot/i)).toBeInTheDocument();
+
+    // No phone number anywhere in rendered document text
+    expect(container.textContent).not.toMatch(/(?:\+91[\s-]?)?[6-9]\d{9}\b/);
+  });
+
+  it('handles Welcome layer reversible offscreen inert/aria-hidden and reduced motion', async () => {
+    render(<App />);
+    const welcome = document.getElementById('top')!;
+    expect(welcome).not.toHaveAttribute('aria-hidden', 'true');
+    expect(welcome).not.toHaveAttribute('inert');
+
+    // Simulate scrolling completely past Welcome layer
+    vi.spyOn(welcome, 'getBoundingClientRect').mockReturnValue({
+      top: -920,
+      bottom: -20,
+      height: 900,
+      left: 0,
+      right: 1200,
+      width: 1200,
+      x: 0,
+      y: -920,
+      toJSON: () => ({}),
+    });
+    fireEvent.scroll(window);
+
+    await waitFor(() => {
+      expect(welcome).toHaveAttribute('aria-hidden', 'true');
+      expect(welcome).toHaveAttribute('inert');
+    });
+
+    // Scroll back up to top: Welcome restores cleanly
+    vi.spyOn(welcome, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      bottom: 900,
+      height: 900,
+      left: 0,
+      right: 1200,
+      width: 1200,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    fireEvent.scroll(window);
+
+    await waitFor(() => {
+      expect(welcome).not.toHaveAttribute('aria-hidden');
+      expect(welcome).not.toHaveAttribute('inert');
+    });
+  });
+
+  it('renders static Welcome under prefers-reduced-motion: reduce', () => {
+    mockMatchMedia(true, true);
+    render(<App />);
+    const welcome = document.getElementById('top')!;
+    expect(welcome).toHaveClass('welcome--static');
+  });
+
+  it('operates mobile navigation menu and restores focus on Escape', () => {
+    render(<App />);
+    const toggle = screen.getByRole('button', { name: /Open navigation menu/i });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById('primary-nav')).toHaveClass('is-open');
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(document.getElementById('primary-nav')).not.toHaveClass('is-open');
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('expands 5-stage case study and navigates carousel via buttons, dots, and arrows', () => {
+    render(<App />);
+
+    // Featured SkillZen AI drawer
+    const szTrigger = screen.getByRole('button', {
+      name: /Expand full 5-stage engineering breakdown/i,
+    });
+    expect(szTrigger).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(szTrigger);
+    expect(szTrigger).toHaveAttribute('aria-expanded', 'true');
+
+    // Carousel accessibility & navigation
+    const carousel = screen.getByRole('region', { name: /Additional engineering projects/i });
+    expect(carousel).toHaveAttribute('aria-roledescription', 'carousel');
+    expect(within(carousel).getByText('1 of 3')).toBeInTheDocument();
+
+    const nextBtn = within(carousel).getByRole('button', { name: /Next project/i });
+    fireEvent.click(nextBtn);
+    expect(within(carousel).getByText('2 of 3')).toBeInTheDocument();
+
+    const dot3 = within(carousel).getByRole('button', { name: /Show Aegisquant/i });
+    fireEvent.click(dot3);
+    expect(within(carousel).getByText('3 of 3')).toBeInTheDocument();
+
+    fireEvent.keyDown(dot3, { key: 'ArrowLeft' });
+    expect(within(carousel).getByText('2 of 3')).toBeInTheDocument();
+  });
+
+  it('filters Credentials accurately and omits fabricated images/links', () => {
+    render(<App />);
+    const section = document.getElementById('credentials')!;
+
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(3);
+    expect(within(section).queryByRole('img')).toBeNull();
+    expect(within(section).queryByRole('link', { name: /Verify credential/i })).toBeNull();
+
+    fireEvent.click(within(section).getByRole('button', { name: /Course completions/i }));
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(1);
+    expect(
+      within(section).getByText('Getting Started with Artificial Intelligence'),
+    ).toBeInTheDocument();
+
+    fireEvent.click(within(section).getByRole('button', { name: /Competitions & hackathons/i }));
+    expect(within(section).getByText('2nd Place — Django Hackathon')).toBeInTheDocument();
+
+    fireEvent.click(within(section).getByRole('button', { name: /Other recognitions/i }));
+    expect(
+      within(section).getByText('3rd Round Participant — Ideation Program'),
+    ).toBeInTheDocument();
+
+    fireEvent.click(within(section).getByRole('button', { name: /All/i }));
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(3);
+  });
+
+  it('copies primary email with live status announcement and handles clipboard errors', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    render(<App />);
+    const copyBtn = screen.getByRole('button', { name: /Copy email/i });
+    fireEvent.click(copyBtn);
+
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith('mohammedfaisalpasha0@gmail.com');
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Copied mohammedfaisalpasha0@gmail.com to clipboard.',
+      );
+    });
+
+    // Test failure feedback path
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Email copied|Copy email/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent(/Could not access clipboard/i);
+    });
+  });
+
+  it('applies all 6 themes dynamically via a single theme key', () => {
+    const names = Object.keys(themes) as ThemeName[];
+    expect(names).toHaveLength(6);
+
+    for (const name of names) {
+      applyThemeToDocument(name);
+      expect(document.documentElement.dataset.theme).toBe(name);
+      expect(document.documentElement.style.getPropertyValue('--color-anchor')).toBe(
+        themes[name].core.anchor,
+      );
+      expect(document.documentElement.style.getPropertyValue('--color-canvas')).toBe(
+        themes[name].core.canvas,
+      );
+    }
+
+    // Restore default
+    applyThemeToDocument('sovereign-trust');
+  });
+});

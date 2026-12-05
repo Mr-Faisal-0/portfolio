@@ -1,0 +1,61 @@
+:root {
+  /* Sovereign Trust defaults (hydrated and switchable via src/theme/themes.ts) */
+  --color-anchor: #0F172A;
+  --color-secondary: #334155;
+  --color-accent: #C5A059;
+  --color-canvas: #F8F6F0;
+
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #5E6977;
+  --surface-elevated: #FCFBF8;
+  --surface-tint: #EFEDE8;
+  --border-subtle: #D7D6D4;
+  --border-strong: #646E7C;
+  --accent-ink: #7A6846;
+  --accent-display: #9D824F;
+  --text-on-accent: #0F172A;
+  --text-on-anchor: #F8F6F0;
+  --accent-on-anchor: #C5A059;
+  --header-backdrop: rgba(248, 246, 240, 0.92);
+
+  /* Typography */
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Fluid Type Scale */
+  --text-welcome: clamp(3.5rem, 11vw, 8.75rem);
+  --text-h1: clamp(2.125rem, 4.4vw, 3.625rem);
+  --text-h2: clamp(1.625rem, 3vw, 2.375rem);
+  --text-h3: clamp(1.25rem, 1.8vw, 1.5625rem);
+  --text-lead: clamp(1.0625rem, 1.35vw, 1.25rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+
+  /* 8px Spacing Grid */
+  --space-1: 0.5rem;   /* 8px */
+  --space-2: 1rem;     /* 16px */
+  --space-3: 1.5rem;   /* 24px */
+  --space-4: 2rem;     /* 32px */
+  --space-5: 2.5rem;   /* 40px */
+  --space-6: 3rem;     /* 48px */
+  --space-8: 4rem;     /* 64px */
+  --space-10: 5rem;    /* 80px */
+  --space-12: 6rem;    /* 96px */
+  --space-14: 7rem;    /* 112px */
+
+  /* Layout */
+  --container-max: 75rem; /* 1200px */
+  --measure-prose: 64ch;
+  --header-height: 4.5rem;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-reveal: 600ms;
+  --stagger-step: 70ms;
+  --duration-ui: 220ms;
+}
