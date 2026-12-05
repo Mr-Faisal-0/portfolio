@@ -177,30 +177,55 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     expect(within(carousel).getByText('2 of 3')).toBeInTheDocument();
   });
 
-  it('filters Credentials accurately and omits fabricated images/links', () => {
+  it('filters Credentials accurately, verifies genuine certificates, and operates lightbox', () => {
     render(<App />);
     const section = document.getElementById('credentials')!;
 
-    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(3);
-    expect(within(section).queryByRole('img')).toBeNull();
-    expect(within(section).queryByRole('link', { name: /Verify credential/i })).toBeNull();
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(10);
+    // 7 uploaded certificate images + 1 verified Claude Academy link
+    expect(within(section).getAllByRole('img')).toHaveLength(7);
+    const verifyLinks = within(section).getAllByRole('link', { name: /Verify credential/i });
+    expect(verifyLinks).toHaveLength(1);
+    expect(verifyLinks[0]).toHaveAttribute(
+      'href',
+      'https://academy.claude.com/verify/17f2885aa1af8a945e9deeeb4b1c947a',
+    );
 
     fireEvent.click(within(section).getByRole('button', { name: /Course completions/i }));
-    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(1);
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(8);
     expect(
-      within(section).getByText('Getting Started with Artificial Intelligence'),
+      within(section).getByText('Introduction to Generative AI - Art of the Possible'),
     ).toBeInTheDocument();
 
     fireEvent.click(within(section).getByRole('button', { name: /Competitions & hackathons/i }));
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(1);
     expect(within(section).getByText('2nd Place — Django Hackathon')).toBeInTheDocument();
 
     fireEvent.click(within(section).getByRole('button', { name: /Other recognitions/i }));
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(1);
     expect(
       within(section).getByText('3rd Round Participant — Ideation Program'),
     ).toBeInTheDocument();
 
     fireEvent.click(within(section).getByRole('button', { name: /All/i }));
-    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(3);
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(10);
+
+    // Open Lightbox on first certificate image, step next, and close with Escape restoring focus
+    const inspectBtns = within(section).getAllByRole('button', {
+      name: /Inspect certificate image/i,
+    });
+    expect(inspectBtns).toHaveLength(7);
+    fireEvent.click(inspectBtns[0]);
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Introduction to Generative AI - Art of the Possible')).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /Next certificate/i }));
+    expect(within(dialog).getByText('Cyber Job Simulation')).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(inspectBtns[0]);
   });
 
   it('copies primary email with live status announcement and handles clipboard errors', async () => {

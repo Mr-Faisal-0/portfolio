@@ -96,9 +96,26 @@ export interface TimelineMilestone {
   kind: 'Education' | Credential['category'];
 }
 
+const MONTHS: Record<string, number> = {
+  jan: 0.01,
+  feb: 0.02,
+  mar: 0.03,
+  apr: 0.04,
+  may: 0.05,
+  jun: 0.06,
+  jul: 0.07,
+  aug: 0.08,
+  sep: 0.09,
+  oct: 0.1,
+  nov: 0.11,
+  dec: 0.12,
+};
+
 function milestoneSortKey(dateStr: string): number {
-  const match = dateStr.match(/\d{4}/);
-  return match ? parseInt(match[0], 10) : 0;
+  const yearMatch = dateStr.match(/\d{4}/);
+  const year = yearMatch ? parseInt(yearMatch[0], 10) : 0;
+  const monthKey = dateStr.slice(0, 3).toLowerCase();
+  return year + (MONTHS[monthKey] ?? 0);
 }
 
 /**

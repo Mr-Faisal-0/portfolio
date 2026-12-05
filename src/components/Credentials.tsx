@@ -8,7 +8,7 @@ import {
   sectionVisibility,
   visibleCredentials,
 } from '../lib/content';
-import { ArrowUpRightIcon } from './Icons';
+import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon } from './Icons';
 import { SectionHead } from './SectionHead';
 
 type FilterValue = 'All' | CredentialCategory;
@@ -31,7 +31,7 @@ export function Credentials() {
     Boolean(resolvePublicAssetUrl(c.certificateImage)),
   );
 
-  // Manage keyboard handling & focus restoration for optional certificate lightbox.
+  // Manage keyboard handling & focus restoration for certificate lightbox.
   useEffect(() => {
     if (!lightboxCred) return;
     closeBtnRef.current?.focus();
@@ -64,6 +64,15 @@ export function Credentials() {
       : visibleCredentials.filter((c) => c.category === selectedCategory);
 
   const lightboxImg = lightboxCred ? resolvePublicAssetUrl(lightboxCred.certificateImage) : null;
+  const lightboxIdx = lightboxCred
+    ? imageCredentials.findIndex((c) => c.id === lightboxCred.id)
+    : -1;
+
+  const stepLightbox = (delta: number) => {
+    if (!lightboxCred || imageCredentials.length <= 1) return;
+    const nextIdx = (lightboxIdx + delta + imageCredentials.length) % imageCredentials.length;
+    setLightboxCred(imageCredentials[nextIdx]);
+  };
 
   return (
     <section
@@ -136,13 +145,15 @@ export function Credentials() {
                         setLightboxCred(cred);
                       }}
                     >
-                      <img
-                        src={certUrl}
-                        alt={`${cred.name} issued by ${cred.issuer} (${cred.completionDate})`}
-                        loading="lazy"
-                        width={360}
-                        height={240}
-                      />
+                      <div className="cred-thumb-btn__frame">
+                        <img
+                          src={certUrl}
+                          alt={`${cred.name} certificate issued by ${cred.issuer} (${cred.completionDate})`}
+                          loading="lazy"
+                          width={1200}
+                          height={848}
+                        />
+                      </div>
                       <span className="cred-thumb-btn__label">Inspect certificate image</span>
                     </button>
                   </div>
@@ -190,32 +201,74 @@ export function Credentials() {
               <div>
                 <p className="mono-label">
                   {lightboxCred.category} · {lightboxCred.completionDate}
+                  {imageCredentials.length > 1
+                    ? ` · ${lightboxIdx + 1} of ${imageCredentials.length}`
+                    : ''}
                 </p>
                 <h3 id="lightbox-title" className="lightbox__title">
                   {lightboxCred.name}
                 </h3>
                 <p className="lightbox__issuer">{lightboxCred.issuer}</p>
               </div>
-              <button
-                ref={closeBtnRef}
-                type="button"
-                className="lightbox__close"
-                aria-label="Close certificate preview"
-                onClick={() => {
-                  setLightboxCred(null);
-                  triggerRef.current?.focus();
-                }}
-              >
-                Close ×
-              </button>
+
+              <div className="lightbox__actions">
+                {imageCredentials.length > 1 ? (
+                  <div className="lightbox__nav">
+                    <button
+                      type="button"
+                      className="carousel-btn"
+                      aria-label="Previous certificate"
+                      onClick={() => stepLightbox(-1)}
+                    >
+                      <ChevronLeftIcon />
+                    </button>
+                    <button
+                      type="button"
+                      className="carousel-btn"
+                      aria-label="Next certificate"
+                      onClick={() => stepLightbox(1)}
+                    >
+                      <ChevronRightIcon />
+                    </button>
+                  </div>
+                ) : null}
+
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  className="lightbox__close"
+                  aria-label="Close certificate preview"
+                  onClick={() => {
+                    setLightboxCred(null);
+                    triggerRef.current?.focus();
+                  }}
+                >
+                  Close ×
+                </button>
+              </div>
             </div>
 
             <div className="lightbox__body">
               <img
                 src={lightboxImg}
-                alt={`${lightboxCred.name} certificate from ${lightboxCred.issuer}`}
+                alt={`${lightboxCred.name} certificate issued by ${lightboxCred.issuer}`}
               />
             </div>
+
+            {isHttpUrl(lightboxCred.verificationUrl) ? (
+              <div className="lightbox__footer">
+                <a
+                  href={lightboxCred.verificationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cred-verify-link"
+                >
+                  <span>Verify credential externally</span>
+                  <ArrowUpRightIcon />
+                  <span className="sr-only"> (opens in new tab)</span>
+                </a>
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}

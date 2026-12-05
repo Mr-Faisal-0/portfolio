@@ -424,16 +424,107 @@ export const portfolio: PortfolioData = {
 
   credentials: [
     {
-      id: 'ibm-skillsbuild-ai-2025',
-      name: 'Getting Started with Artificial Intelligence',
-      issuer: 'IBM SkillsBuild',
+      id: 'aws-generative-ai-2026',
+      name: 'Introduction to Generative AI - Art of the Possible',
+      issuer: 'AWS Training & Certification',
       category: 'Course completions',
-      completionDate: '2025',
+      completionDate: 'Nov 2026',
+      certificateImage: 'certificates/aws-generative-ai.jpg',
+      verificationUrl: null,
+      description:
+        'Completion certificate from AWS Training & Certification covering foundational generative AI concepts and practical application domains (completed November 21, 2026).',
+      supportingEvidence:
+        'Owner-supplied AWS Training & Certification Completion Certificate PDF (Nov 21, 2026).',
+    },
+    {
+      id: 'deloitte-cyber-simulation-2026',
+      name: 'Cyber Job Simulation',
+      issuer: 'Deloitte (via Forage)',
+      category: 'Course completions',
+      completionDate: 'Nov 2026',
+      certificateImage: 'certificates/deloitte-cyber-simulation.jpg',
+      verificationUrl: null,
+      description:
+        'Completed practical cybersecurity simulation tasks via Forage (November 21, 2026; User Verification Code: 6b015ebcc3d488abab687fb5).',
+      supportingEvidence:
+        'Owner-supplied Deloitte/Forage Certificate of Completion PDF (Enrolment Code 6b015f300bb98e6104bb6fa2).',
+    },
+    {
+      id: 'claude-code-in-action-2026',
+      name: 'Claude Code in action',
+      issuer: 'Claude Academy',
+      category: 'Course completions',
+      completionDate: 'Nov 2026',
+      certificateImage: 'certificates/claude-code-in-action.jpg',
+      verificationUrl: 'https://academy.claude.com/verify/17f2885aa1af8a945e9deeeb4b1c947a',
+      description:
+        'Course completion badge from Claude Academy covering practical software engineering workflows with Claude Code (issued November 16, 2026).',
+      supportingEvidence:
+        'Owner-supplied Claude Academy Course Completion Badge PDF and verified academy.claude.com URL.',
+    },
+    {
+      id: 'iitb-latex-2026',
+      name: 'LaTeX Training',
+      issuer: 'EduPyramids, SINE, IIT Bombay (Spoken Tutorial)',
+      category: 'Course completions',
+      completionDate: 'Nov 2026',
+      certificateImage: 'certificates/iitb-latex.jpg',
+      verificationUrl: null,
+      description:
+        'Passed the remote IIT Bombay Spoken Tutorial / EduPyramids online assessment for LaTeX Training at Navkis College of Engineering (2 credits, score: 81.67%, Certificate ID: 4411669L7X).',
+      supportingEvidence:
+        'Owner-supplied Spoken Tutorial / EduPyramids Certificate PDF (Nov 25, 2026; ID 4411669L7X).',
+    },
+    {
+      id: 'iitb-git-2026',
+      name: 'Git Training',
+      issuer: 'EduPyramids, SINE, IIT Bombay (Spoken Tutorial)',
+      category: 'Course completions',
+      completionDate: 'Nov 2026',
+      certificateImage: 'certificates/iitb-git.jpg',
+      verificationUrl: null,
+      description:
+        'Passed the remote IIT Bombay Spoken Tutorial / EduPyramids online assessment for Git Training at Navkis College of Engineering (1 credit, score: 76.67%, Certificate ID: 4411669NLY).',
+      supportingEvidence:
+        'Owner-supplied Spoken Tutorial / EduPyramids Certificate PDF (Nov 25, 2026; ID 4411669NLY).',
+    },
+    {
+      id: 'team-vortex-ideation-2026',
+      name: '3rd Round Participant — Ideation Program',
+      issuer: 'Team Vortex',
+      category: 'Other recognitions',
+      completionDate: '2026',
       certificateImage: null,
       verificationUrl: null,
       description:
-        'Foundational artificial intelligence course completion covering core AI concepts, machine learning workflows, and practical applications.',
-      supportingEvidence: 'Owner-verified course completion record (2025).',
+        'Advanced to and participated in the 3rd round of the Team Vortex Ideation Program.',
+      supportingEvidence: 'Owner-verified program participation record (2026).',
+    },
+    {
+      id: 'iitb-css-2025',
+      name: 'CSS Training',
+      issuer: 'EduPyramids, SINE, IIT Bombay (Spoken Tutorial)',
+      category: 'Course completions',
+      completionDate: 'Nov 2025',
+      certificateImage: 'certificates/iitb-css.jpg',
+      verificationUrl: null,
+      description:
+        'Passed the remote IIT Bombay Spoken Tutorial / EduPyramids online assessment for CSS Training at Navkis College of Engineering (2 credits, score: 90.00%, Certificate ID: 4411669IXU).',
+      supportingEvidence:
+        'Owner-supplied Spoken Tutorial / EduPyramids Certificate PDF (Nov 19, 2025; ID 4411669IXU).',
+    },
+    {
+      id: 'iitb-python-343-2025',
+      name: 'Python 3.4.3 Training',
+      issuer: 'EduPyramids, SINE, IIT Bombay (Spoken Tutorial)',
+      category: 'Course completions',
+      completionDate: 'Nov 2025',
+      certificateImage: 'certificates/iitb-python-343.jpg',
+      verificationUrl: null,
+      description:
+        'Passed the remote IIT Bombay Spoken Tutorial / EduPyramids online assessment for Python 3.4.3 Training at Navkis College of Engineering (4 credits, score: 71.00%, Certificate ID: 4411669OMO).',
+      supportingEvidence:
+        'Owner-supplied Spoken Tutorial / EduPyramids Certificate PDF (Nov 18, 2025; ID 4411669OMO).',
     },
     {
       id: 'django-hackathon-2025',
@@ -448,16 +539,16 @@ export const portfolio: PortfolioData = {
       supportingEvidence: 'Owner-verified competition placement (2025).',
     },
     {
-      id: 'team-vortex-ideation-2026',
-      name: '3rd Round Participant — Ideation Program',
-      issuer: 'Team Vortex',
-      category: 'Other recognitions',
-      completionDate: '2026',
+      id: 'ibm-skillsbuild-ai-2025',
+      name: 'Getting Started with Artificial Intelligence',
+      issuer: 'IBM SkillsBuild',
+      category: 'Course completions',
+      completionDate: '2025',
       certificateImage: null,
       verificationUrl: null,
       description:
-        'Advanced to and participated in the 3rd round of the Team Vortex Ideation Program.',
-      supportingEvidence: 'Owner-verified program participation record (2026).',
+        'Foundational artificial intelligence course completion covering core AI concepts, machine learning workflows, and practical applications.',
+      supportingEvidence: 'Owner-verified course completion record (2025).',
     },
   ],
 

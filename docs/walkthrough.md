@@ -13,7 +13,7 @@ All commands ran cleanly after the final code edit (`2026-12-06`):
 | TypeScript | `npm run typecheck` (`tsc --noEmit`) | **PASS** — 0 errors |
 | Linting & JSX Accessibility | `npm run lint` (`eslint .`) | **PASS** — 0 errors, 0 warnings (`eslint-plugin-jsx-a11y`, `eslint-plugin-react-hooks`, `typescript-eslint`) |
 | Theme WCAG 2.2 AA Contrast | `npm run check:contrast` | **PASS** — All 6 themes × 16 semantic foreground/background pairs passed (`>= 4.5:1` body, `>= 3.0:1` large display/UI controls) |
-| Content & Evidence Integrity | `npm run validate:content` | **PASS** — 4 projects, 3 credentials, 0 experience, 0 placeholders, 0 missing public assets, 0 phone numbers |
+| Content & Evidence Integrity | `npm run validate:content` | **PASS** — 4 projects, 10 credentials (7 verified certificate images), 0 experience, 0 placeholders, 0 missing public assets, 0 phone numbers |
 | Interactive & Accessibility Tests | `npm test` (`vitest run`) | **PASS** — 8 / 8 specs passed (`src/test/portfolio.test.tsx`) |
 | Production Subpath Build | `VITE_BASE_PATH=/portfolio/ npm run build` | **PASS** — Built `dist/` in 348 ms (`index-*.js`: `93.15 kB` gzip; `index-*.css`: `6.98 kB` gzip) |
 | Preview HTTP Asset Check | `npx vite preview --host 127.0.0.1 --port 4173` | **PASS** — HTTP `200` on `/`, `/favicon.svg`, `/og-image.png`, `/assets/index-*.js`, `/assets/index-*.css` |
@@ -27,7 +27,7 @@ All commands ran cleanly after the final code edit (`2026-12-06`):
 3. **Reduced Motion:** Verified `.welcome--static` activates under `prefers-reduced-motion: reduce`.
 4. **Mobile Navigation & Keyboard Escape:** Verified `.nav-toggle` updates `aria-expanded` (`false` → `true`), opens `#primary-nav`, and pressing `Escape` closes the menu and restores focus to `.nav-toggle`.
 5. **SkillZen AI Case Study & Carousel:** Verified SkillZen AI 5-stage breakdown expands/collapses via `aria-expanded`, displays verified `40 / 30 / 20 / 10%` weights and explanatory diagram caption, and verified the Additional Systems carousel (`role="region"`, `aria-roledescription="carousel"`) transitions `"1 of 3"` → `"2 of 3"` → `"3 of 3"` → `"2 of 3"` via Next button, dot selector, and `ArrowLeft` key with zero nested anchors.
-6. **Credentials Filter & Integrity:** Verified filtering across `All` (3), `Course completions` (1), `Competitions & hackathons` (1), and `Other recognitions` (1), with zero fabricated certificate images or fake verification URLs.
+6. **Credentials Filter & Certificate Lightbox:** Verified filtering across `All` (10), `Course completions` (8), `Competitions & hackathons` (1), and `Other recognitions` (1), 7 genuine uploaded certificate thumbnail renders, verified external `academy.claude.com` link, and interactive Lightbox Next/Previous navigation and `Escape` focus restoration.
 7. **Contact Copy Email:** Verified clicking `Copy email` invokes `navigator.clipboard.writeText('mohammedfaisalpasha0@gmail.com')` and updates the `role="status"` live region on both success and failure.
 8. **Six-Theme Switching:** Verified `applyThemeToDocument()` switches `data-theme` and CSS custom properties across all 6 configured themes (`sovereign-trust`, `heritage-estate`, `pure-quiet-luxury`, `imperial-reserve`, `monolith-executive`, `royal-sapphire`).
 

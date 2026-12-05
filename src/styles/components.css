@@ -1326,6 +1326,11 @@
   line-height: 1.6;
 }
 
+.cred-card__media {
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
 .cred-thumb-btn {
   display: block;
   width: 100%;
@@ -1334,20 +1339,49 @@
   background: var(--color-canvas);
   cursor: pointer;
   text-align: left;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  transition: border-color var(--duration-ui), transform var(--duration-ui) var(--ease-editorial);
+}
+
+.cred-thumb-btn:hover {
+  border-color: var(--text-primary);
+  transform: translateY(-2px);
+}
+
+.cred-thumb-btn__frame {
+  aspect-ratio: 4 / 3;
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.cred-thumb-btn__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .cred-thumb-btn__label {
   display: block;
-  padding: 0.5rem 0.75rem;
+  padding: 0.55rem 0.75rem;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--text-primary);
+}
+
+.cred-card__footer {
+  padding-top: 0.25rem;
 }
 
 .cred-verify-link {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-height: 2.5rem;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--accent-ink);
@@ -1378,16 +1412,17 @@
 .lightbox__dialog {
   position: relative;
   z-index: 1;
-  width: min(100%, 52rem);
-  max-height: 90vh;
+  width: min(100%, 56rem);
+  max-height: 92vh;
   overflow-y: auto;
   background-color: var(--color-canvas);
   border: 1px solid var(--border-strong);
-  padding: var(--space-3);
+  padding: clamp(1rem, 3vw, 1.75rem);
 }
 
 .lightbox__header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--space-2);
@@ -1397,6 +1432,23 @@
 .lightbox__title {
   font-family: var(--font-display);
   font-size: var(--text-h3);
+  color: var(--text-primary);
+}
+
+.lightbox__issuer {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.lightbox__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lightbox__nav {
+  display: inline-flex;
+  gap: 0.4rem;
 }
 
 .lightbox__close {
@@ -1409,6 +1461,25 @@
   cursor: pointer;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+}
+
+.lightbox__body {
+  background-color: #ffffff;
+  border: 1px solid var(--border-subtle);
+  padding: 0.5rem;
+}
+
+.lightbox__body img {
+  width: 100%;
+  max-height: 68vh;
+  object-fit: contain;
+  margin-inline: auto;
+}
+
+.lightbox__footer {
+  margin-top: var(--space-2);
+  display: flex;
+  justify-content: flex-end;
 }
 
 /* ── 6. Approach (4-Stage Horizontal -> Mobile Vertical Timeline) ────────── */
