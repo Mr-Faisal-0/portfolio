@@ -43,9 +43,8 @@ export const portfolio: PortfolioData = {
     altEmail: 'official.muhammedfaisal@gmail.com',
     github: 'https://github.com/Mr-Faisal-0',
     linkedin: 'https://www.linkedin.com/in/mohammed-faisal-pasha/',
-    // Set to 'resume.pdf' after placing the verified PDF in public/resume.pdf,
-    // or provide an absolute https:// URL. Leave null to hide Resume buttons.
-    resume: null,
+    // Verified local PDF at public/resume.pdf.
+    resume: 'resume.pdf',
   },
 
   welcome: {
@@ -493,12 +492,26 @@ export const portfolio: PortfolioData = {
       name: '3rd Round Participant — Ideation Program',
       issuer: 'Team Vortex',
       category: 'Other recognitions',
-      completionDate: '2026',
-      certificateImage: null,
+      completionDate: 'Apr 2026',
+      certificateImage: 'certificates/team-vortex-ideation.jpg',
       verificationUrl: null,
       description:
-        'Advanced to and participated in the 3rd round of the Team Vortex Ideation Program.',
-      supportingEvidence: 'Owner-verified program participation record (2026).',
+        'Advanced to the 3rd round and participated in the Team Vortex Ideathon hosted at Navkis College of Engineering on April 25, 2026.',
+      supportingEvidence:
+        'Owner-supplied Team Vortex Certificate of Participation (Apr 25, 2026) and resume record (3rd Round Participant).',
+    },
+    {
+      id: 'ibm-skillsbuild-ai-2025',
+      name: 'Getting Started with Artificial Intelligence',
+      issuer: 'IBM SkillsBuild',
+      category: 'Course completions',
+      completionDate: 'Feb 2026',
+      certificateImage: 'certificates/ibm-skillsbuild-ai.jpg',
+      verificationUrl: 'https://www.credly.com/badges/7888fd46-ac81-4bcc-be26-e66924dbeb95',
+      description:
+        'Foundational artificial intelligence course completion credential issued by IBM SkillsBuild (issued February 18, 2026 via Credly).',
+      supportingEvidence:
+        'Owner-supplied IBM SkillsBuild Completion Certificate PDF (Feb 18, 2026) and verified Credly badge URL.',
     },
     {
       id: 'iitb-css-2025',
@@ -532,23 +545,12 @@ export const portfolio: PortfolioData = {
       issuer: 'Navkis College of Engineering',
       category: 'Competitions & hackathons',
       completionDate: '2025',
-      certificateImage: null,
+      certificateImage: 'certificates/django-hackathon.jpg',
       verificationUrl: null,
       description:
-        'Secured 2nd place in a collegiate Django web engineering hackathon hosted at Navkis College of Engineering.',
-      supportingEvidence: 'Owner-verified competition placement (2025).',
-    },
-    {
-      id: 'ibm-skillsbuild-ai-2025',
-      name: 'Getting Started with Artificial Intelligence',
-      issuer: 'IBM SkillsBuild',
-      category: 'Course completions',
-      completionDate: '2025',
-      certificateImage: null,
-      verificationUrl: null,
-      description:
-        'Foundational artificial intelligence course completion covering core AI concepts, machine learning workflows, and practical applications.',
-      supportingEvidence: 'Owner-verified course completion record (2025).',
+        'Secured 2nd place in the Django Hackathon hosted at Navkis College of Engineering (participation certificate attached).',
+      supportingEvidence:
+        'Owner-supplied Navkis College of Engineering Django Hackathon certificate image and resume record (2nd Place, 2025).',
     },
   ],
 

@@ -26,7 +26,7 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders identity, single H1, 4 repositories, hidden empty Experience, and hidden Resume', () => {
+  it('renders identity, single H1, 4 repositories, hidden empty Experience, and active Resume links', () => {
     const { container } = render(<App />);
 
     // Single H1 invariant
@@ -36,10 +36,16 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
       'I turn complex data into intelligent systems people can rely on.',
     );
 
-    // Hidden Experience & Resume invariants
+    // Hidden Experience invariant & active Resume links invariant
     expect(document.getElementById('experience')).toBeNull();
-    expect(screen.queryByRole('link', { name: /Resume/i })).toBeNull();
     expect(screen.queryByRole('link', { name: /^Experience$/i })).toBeNull();
+    const resumeLinks = screen.getAllByRole('link', { name: /Resume/i });
+    expect(resumeLinks.length).toBeGreaterThanOrEqual(3);
+    resumeLinks.forEach((link) => {
+      expect(link).toHaveAttribute('href', expect.stringContaining('resume.pdf'));
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    });
 
     // Education in-progress & CGPA invariant
     const edu = document.getElementById('education')!;
@@ -182,14 +188,14 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     const section = document.getElementById('credentials')!;
 
     expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(10);
-    // 7 uploaded certificate images + 1 verified Claude Academy link
-    expect(within(section).getAllByRole('img')).toHaveLength(7);
+    // All 10 certificate images + 2 verified external links (Claude Academy + Credly)
+    expect(within(section).getAllByRole('img')).toHaveLength(10);
     const verifyLinks = within(section).getAllByRole('link', { name: /Verify credential/i });
-    expect(verifyLinks).toHaveLength(1);
-    expect(verifyLinks[0]).toHaveAttribute(
-      'href',
+    expect(verifyLinks).toHaveLength(2);
+    expect(verifyLinks.map((el) => el.getAttribute('href'))).toEqual([
       'https://academy.claude.com/verify/17f2885aa1af8a945e9deeeb4b1c947a',
-    );
+      'https://www.credly.com/badges/7888fd46-ac81-4bcc-be26-e66924dbeb95',
+    ]);
 
     fireEvent.click(within(section).getByRole('button', { name: /Course completions/i }));
     expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(8);
@@ -214,7 +220,7 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     const inspectBtns = within(section).getAllByRole('button', {
       name: /Inspect certificate image/i,
     });
-    expect(inspectBtns).toHaveLength(7);
+    expect(inspectBtns).toHaveLength(10);
     fireEvent.click(inspectBtns[0]);
 
     const dialog = screen.getByRole('dialog');
