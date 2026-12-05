@@ -19,8 +19,8 @@ export const portfolio: PortfolioData = {
     title: 'Mohammed Faisal Pasha — AI & Machine Learning Engineer',
     description:
       'Entry-level AI & Machine Learning portfolio of Mohammed Faisal Pasha (Bangalore, India). Applied ML engineering, full-stack systems, and verified project case studies.',
-    // Set to the verified live URL only after GitHub Pages deployment returns HTTP 200.
-    canonicalUrl: null,
+    // Verified live GitHub Pages URL (HTTP 200).
+    canonicalUrl: 'https://mr-faisal-0.github.io/portfolio/',
     // Relative path to 1200x630 social card inside public/.
     socialImage: 'og-image.png',
     // Options: 'sovereign-trust' | 'heritage-estate' | 'pure-quiet-luxury'
@@ -140,7 +140,7 @@ export const portfolio: PortfolioData = {
       title: 'SkillZen AI',
       tagline: 'VTU Internship Recommendation & Skill-Gap Platform',
       role: 'Sole Developer — End-to-End Architecture, ML Scoring & Full-Stack',
-      status: 'Implemented · Repository currently private',
+      status: 'Implemented · Public Repository',
       featured: true,
       order: 1,
       architectureType: 'recommendation',
@@ -171,7 +171,7 @@ export const portfolio: PortfolioData = {
         'Repository seeds 5 VTU-approved company profiles (Infosys, TCS, Wipro, Accenture, Amazon) and 3 structured learning paths (Python, Machine Learning, React), extensible via the admin portal.',
       ],
       scopeNote:
-        'Source inspection notes: the repository implements 40/30/20/10% traditional weighting blended 50/50 with TF-IDF cosine similarity in AdvancedAI, seeds 5 companies and 3 static learning paths, does not include an automated test suite, and is currently set to private on GitHub.',
+        'Source inspection notes: the repository implements 40/30/20/10% traditional weighting blended 50/50 with TF-IDF cosine similarity in AdvancedAI, seeds 5 companies and 3 static learning paths, and does not include an automated test suite.',
       metrics: [
         {
           label: 'AdvancedAI Hybrid Blend',
