@@ -134,7 +134,7 @@
   border-bottom: 1px solid color-mix(in srgb, #ffffff 35%, var(--border-subtle));
   box-shadow: 0 8px 28px -18px color-mix(in srgb, var(--color-anchor) 18%, transparent);
   transform: translate3d(0, 0, 0);
-  transition: transform 260ms var(--ease-editorial), border-color var(--duration-ui);
+  transition: transform 360ms var(--ease-editorial), border-color var(--duration-ui);
 }
 
 .scroll-progress {
@@ -146,6 +146,7 @@
   background-color: var(--color-accent);
   transform-origin: left center;
   transform: scaleX(var(--scroll-progress, 0));
+  transition: transform 90ms linear;
   pointer-events: none;
 }
 
@@ -162,6 +163,7 @@
   .scroll-progress {
     animation: scroll-progress-fill linear both;
     animation-timeline: scroll(root block);
+    transition: none;
   }
 }
 
@@ -296,8 +298,8 @@
       opacity: 1;
     }
     to {
-      transform: translate3d(0, -18px, 0);
-      opacity: 0.72;
+      transform: translate3d(0, -14px, 0);
+      opacity: 0.85;
     }
   }
 
@@ -306,7 +308,7 @@
       transform: translate3d(0, 0, 0) scale(1);
     }
     to {
-      transform: translate3d(0, 22px, 0) scale(0.985);
+      transform: translate3d(0, 16px, 0) scale(0.99);
     }
   }
 
@@ -392,7 +394,7 @@
   border-radius: 50%;
   background-color: var(--accent-ink);
   box-shadow: 0 0 0 3px var(--surface-tint);
-  animation: status-pulse 2.6s ease-in-out infinite;
+  animation: status-pulse 3.4s ease-in-out infinite;
 }
 
 @keyframes status-pulse {
@@ -508,9 +510,10 @@
 .svg-signal-stream {
   stroke: var(--accent-ink);
   stroke-width: 1.8;
+  stroke-linecap: round;
   fill: none;
   stroke-dasharray: 5 11;
-  animation: signal-flow 1.4s linear infinite;
+  animation: signal-flow 2.4s linear infinite;
 }
 
 .svg-arrow-head {
@@ -527,16 +530,17 @@
   fill: none;
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
-  animation: draw-line 1200ms var(--ease-editorial) forwards;
+  animation: draw-line 1400ms var(--ease-editorial) forwards;
 }
 
 .svg-curve-stream {
   stroke: var(--accent-ink);
   stroke-width: 2;
+  stroke-linecap: round;
   fill: none;
   stroke-dasharray: 6 18;
   opacity: 0.78;
-  animation: signal-flow 2.2s linear infinite;
+  animation: signal-flow 3.2s linear infinite;
 }
 
 .svg-pulse-ring {
@@ -546,7 +550,7 @@
   opacity: 0.55;
   transform-box: fill-box;
   transform-origin: center;
-  animation: svg-ring-pulse 2.4s ease-out infinite;
+  animation: svg-ring-pulse 3.2s ease-out infinite;
 }
 
 @keyframes signal-flow {
@@ -719,8 +723,8 @@
 @supports (animation-timeline: view()) {
   @keyframes visual-scroll-settle {
     from {
-      transform: translate3d(0, 24px, 0) scale(0.975);
-      opacity: 0.55;
+      transform: translate3d(0, 18px, 0) scale(0.985);
+      opacity: 0.72;
     }
     to {
       transform: translate3d(0, 0, 0) scale(1);
@@ -833,17 +837,18 @@
 
 .section.is-revealed .arch-line--animated {
   stroke-dasharray: 1;
-  animation: draw-line 900ms var(--ease-editorial) 180ms both;
+  animation: draw-line 1100ms var(--ease-editorial) 200ms both;
 }
 
 .arch-flow-stream,
 .diag-flow-stream {
   stroke: var(--accent-ink);
   stroke-width: 1.6;
+  stroke-linecap: round;
   fill: none;
   stroke-dasharray: 4 12;
   opacity: 0.72;
-  animation: signal-flow 1.8s linear infinite;
+  animation: signal-flow 2.8s linear infinite;
 }
 
 .arch-arrow-fill {
@@ -1715,7 +1720,7 @@
   background-color: var(--border-subtle);
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 640ms var(--ease-editorial);
+  transition: transform 820ms var(--ease-editorial);
   transition-delay: calc(var(--stagger-idx, 0) * var(--stagger-step) + 140ms);
 }
 

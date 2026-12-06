@@ -138,8 +138,8 @@ export function useInteractive3D(enabled: boolean): void {
         const dtSec = Math.max(0.004, (now - lastPtrTime) / 1000);
         const instVx = (event.clientX - lastPtrX) / dtSec;
         const instVy = (event.clientY - lastPtrY) / dtSec;
-        vx = vx * 0.65 + instVx * 0.35;
-        vy = vy * 0.65 + instVy * 0.35;
+        vx = vx * 0.78 + instVx * 0.22;
+        vy = vy * 0.78 + instVy * 0.22;
         lastPtrX = event.clientX;
         lastPtrY = event.clientY;
         lastPtrTime = now;

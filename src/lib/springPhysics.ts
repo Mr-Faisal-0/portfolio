@@ -11,6 +11,8 @@ export interface TiltBody {
   scale: SpringState;
   gx: number;
   gy: number;
+  targetGx: number;
+  targetGy: number;
   active: boolean;
 }
 
@@ -20,13 +22,13 @@ export interface SpringConfig {
 }
 
 export const TILT_SPRING: SpringConfig = {
-  stiffness: 240,
-  damping: 22,
+  stiffness: 145,
+  damping: 21,
 };
 
 export const DEPTH_SPRING: SpringConfig = {
-  stiffness: 280,
-  damping: 24,
+  stiffness: 170,
+  damping: 23,
 };
 
 export function clamp(val: number, min: number, max: number): number {
@@ -66,12 +68,14 @@ export function createTiltBody(): TiltBody {
     scale: { value: 1, velocity: 0, target: 1 },
     gx: 50,
     gy: 50,
+    targetGx: 50,
+    targetGy: 50,
     active: false,
   };
 }
 
 /**
- * Computes physical target angles and immediate tactile touch press impulse
+ * Computes physical target angles and gentle tactile touch press impulse
  * from normalized coordinates px, py in [0, 1].
  */
 export function applyPointerTarget(
@@ -87,27 +91,27 @@ export function applyPointerTarget(
 
   body.rx.target = -ny * maxDeg;
   body.ry.target = nx * maxDeg;
-  body.gx = clamp(px, 0, 1) * 100;
-  body.gy = clamp(py, 0, 1) * 100;
+  body.targetGx = clamp(px, 0, 1) * 100;
+  body.targetGy = clamp(py, 0, 1) * 100;
   body.active = true;
 
   if (isPress) {
-    // Tactile press depresses the card inward along Z and injects corner torque
-    body.tz.target = isTouch ? -10 : -4;
-    body.tz.velocity += isTouch ? -130 : -65;
-    body.scale.target = isTouch ? 0.986 : 0.994;
-    body.rx.velocity += -ny * maxDeg * (isTouch ? 7.5 : 4.5);
-    body.ry.velocity += nx * maxDeg * (isTouch ? 7.5 : 4.5);
+    // Tactile press cushions inward along Z and injects gentle corner torque
+    body.tz.target = isTouch ? -7 : -3;
+    body.tz.velocity += isTouch ? -75 : -40;
+    body.scale.target = isTouch ? 0.99 : 0.996;
+    body.rx.velocity += -ny * maxDeg * (isTouch ? 5.2 : 3.2);
+    body.ry.velocity += nx * maxDeg * (isTouch ? 5.2 : 3.2);
   } else {
-    // Hover / sustained drag floats card forward toward the user
-    body.tz.target = isTouch ? 6 : 12;
-    body.scale.target = isTouch ? 1.008 : 1.012;
+    // Hover / sustained drag floats card forward smoothly
+    body.tz.target = isTouch ? 5 : 10;
+    body.scale.target = isTouch ? 1.006 : 1.01;
   }
 }
 
 /**
  * Releases a tilted surface back to equilibrium while transferring pointer/swipe
- * velocity into damped rotational momentum and upward Z-spring rebound.
+ * velocity into silky damped rotational momentum and upward Z-spring rebound.
  */
 export function releaseTiltBody(
   body: TiltBody,
@@ -120,25 +124,39 @@ export function releaseTiltBody(
   body.ry.target = 0;
   body.tz.target = 0;
   body.scale.target = 1;
+  body.targetGx = 50;
+  body.targetGy = 50;
 
-  const momentumFactor = wasTouch ? 0.042 : 0.022;
-  body.rx.velocity += clamp(-vyPxPerSec * momentumFactor, -110, 110);
-  body.ry.velocity += clamp(vxPxPerSec * momentumFactor, -110, 110);
+  const momentumFactor = wasTouch ? 0.032 : 0.018;
+  body.rx.velocity += clamp(-vyPxPerSec * momentumFactor, -85, 85);
+  body.ry.velocity += clamp(vxPxPerSec * momentumFactor, -85, 85);
   if (wasTouch) {
-    body.tz.velocity += 95;
+    body.tz.velocity += 65;
   }
 }
 
 /**
- * Steps all four physical axes (rx, ry, tz, scale) by dt seconds.
+ * Steps all four physical axes (rx, ry, tz, scale) plus smoothed specular sheen by dt seconds.
  * Returns true if the body is still moving and needs another animation frame.
  */
 export function stepTiltBody(body: TiltBody, dt: number): boolean {
-  const movingRx = stepSpring(body.rx, dt, TILT_SPRING);
-  const movingRy = stepSpring(body.ry, dt, TILT_SPRING);
-  const movingTz = stepSpring(body.tz, dt, DEPTH_SPRING);
-  const movingScale = stepSpring(body.scale, dt, DEPTH_SPRING);
-  return body.active || movingRx || movingRy || movingTz || movingScale;
+  const safeDt = clamp(dt, 0.001, 0.032);
+  const movingRx = stepSpring(body.rx, safeDt, TILT_SPRING);
+  const movingRy = stepSpring(body.ry, safeDt, TILT_SPRING);
+  const movingTz = stepSpring(body.tz, safeDt, DEPTH_SPRING);
+  const movingScale = stepSpring(body.scale, safeDt, DEPTH_SPRING);
+
+  const glareAlpha = 1 - Math.exp(-14 * safeDt);
+  body.gx += (body.targetGx - body.gx) * glareAlpha;
+  body.gy += (body.targetGy - body.gy) * glareAlpha;
+  const glareMoving =
+    Math.abs(body.targetGx - body.gx) >= 0.05 || Math.abs(body.targetGy - body.gy) >= 0.05;
+  if (!glareMoving) {
+    body.gx = body.targetGx;
+    body.gy = body.targetGy;
+  }
+
+  return body.active || movingRx || movingRy || movingTz || movingScale || glareMoving;
 }
 
 /**

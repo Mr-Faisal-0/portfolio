@@ -308,24 +308,24 @@ code {
 .section .section-head__heading,
 .section .section-head__blurb {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
+  transform: translate3d(0, 16px, 0);
   transition:
     opacity var(--duration-reveal) var(--ease-editorial),
     transform var(--duration-reveal) var(--ease-editorial);
 }
 
 .section .section-head__heading {
-  transition-delay: 70ms;
+  transition-delay: 85ms;
 }
 
 .section .section-head__blurb {
-  transition-delay: 140ms;
+  transition-delay: 170ms;
 }
 
 .section .section-head__rule {
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 620ms var(--ease-editorial) 80ms;
+  transition: transform 820ms var(--ease-editorial) 90ms;
 }
 
 .section.is-revealed .section-head__kicker,
@@ -341,7 +341,7 @@ code {
 
 .section .reveal-stagger {
   opacity: 0;
-  transform: translate3d(0, 26px, 0) scale(0.988);
+  transform: translate3d(0, 20px, 0) scale(0.992);
   transition:
     opacity var(--duration-reveal) var(--ease-editorial),
     transform var(--duration-reveal) var(--ease-editorial);
@@ -381,7 +381,7 @@ code {
     color-mix(in srgb, var(--color-accent) 26%, transparent) 0%,
     transparent 70%
   );
-  animation: ambient-drift-a 18s ease-in-out infinite alternate;
+  animation: ambient-drift-a 26s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
 }
 
 .ambient-orb--two {
@@ -395,7 +395,7 @@ code {
     color-mix(in srgb, var(--color-accent) 12%, transparent) 45%,
     transparent 72%
   );
-  animation: ambient-drift-b 23s ease-in-out infinite alternate;
+  animation: ambient-drift-b 32s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
 }
 
 .ambient-orb--three {
@@ -408,7 +408,7 @@ code {
     color-mix(in srgb, var(--color-accent) 22%, transparent) 0%,
     transparent 72%
   );
-  animation: ambient-drift-c 20s ease-in-out infinite alternate;
+  animation: ambient-drift-c 28s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
 }
 
 @keyframes ambient-drift-a {
@@ -514,7 +514,7 @@ code {
 }
 
 .float-3d {
-  animation: float-3d-idle 6.5s ease-in-out infinite;
+  animation: float-3d-idle 8.5s ease-in-out infinite;
 }
 
 [data-tilt][data-physics='active'].float-3d {
@@ -527,7 +527,7 @@ code {
     transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
   }
   50% {
-    transform: perspective(1100px) translate3d(0, -7px, 8px) rotateX(1.2deg) rotateY(-1.2deg);
+    transform: perspective(1100px) translate3d(0, -6px, 6px) rotateX(1deg) rotateY(-1deg);
   }
 }
 
@@ -544,11 +544,11 @@ code {
   pointer-events: none;
   z-index: 0;
   background: radial-gradient(
-    560px circle at var(--spot-x) var(--spot-y),
+    640px circle at var(--spot-x) var(--spot-y),
     color-mix(in srgb, var(--color-accent) 14%, transparent),
-    transparent 65%
+    transparent 70%
   );
-  transition: opacity 300ms ease;
+  transition: opacity 450ms var(--ease-editorial);
 }
 
 [data-spotlight] > .wrap {

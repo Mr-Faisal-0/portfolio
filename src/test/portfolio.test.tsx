@@ -288,7 +288,7 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     const body = createTiltBody();
     // Touch press near top-right corner triggers negative Z depression & corner torque
     applyPointerTarget(body, 0.9, 0.1, 6, true, true);
-    expect(body.tz.target).toBe(-10);
+    expect(body.tz.target).toBe(-7);
     expect(body.tz.velocity).toBeLessThan(0);
     expect(body.ry.target).toBeCloseTo(4.8, 1);
     expect(body.rx.target).toBeCloseTo(4.8, 1);
@@ -297,15 +297,15 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     for (let i = 0; i < 12; i++) {
       stepTiltBody(body, 1 / 60);
     }
-    expect(body.ry.value).toBeGreaterThan(2);
-    expect(body.tz.value).toBeLessThan(-2);
+    expect(body.ry.value).toBeGreaterThan(1.5);
+    expect(body.tz.value).toBeLessThan(-1);
     const proj = computeLightProjection(body);
     expect(proj.shadowX).toBeLessThan(0);
     expect(proj.parallaxX).toBeGreaterThan(0);
 
     // Swipe release transfers finger velocity into rotational momentum & rebounds to rest
     releaseTiltBody(body, 600, -400, true);
-    expect(body.ry.velocity).toBeGreaterThan(20);
+    expect(body.ry.velocity).toBeGreaterThan(15);
     expect(body.tz.velocity).toBeGreaterThan(0);
 
     let active = true;
@@ -317,6 +317,8 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     expect(body.ry.value).toBe(0);
     expect(body.tz.value).toBe(0);
     expect(body.scale.value).toBe(1);
+    expect(body.gx).toBe(50);
+    expect(body.gy).toBe(50);
   });
 
   it('applies 3D floating tilt & glare variables on pointer/touch and stays inert under reduced motion', async () => {

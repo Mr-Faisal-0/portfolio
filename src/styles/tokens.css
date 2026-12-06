@@ -54,8 +54,8 @@
   --radius-md: 4px;
 
   /* Motion */
-  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-reveal: 700ms;
-  --stagger-step: 80ms;
-  --duration-ui: 220ms;
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-reveal: 900ms;
+  --stagger-step: 95ms;
+  --duration-ui: 300ms;
 }
