@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { portfolio } from '../data/portfolio';
 import { useIntersectionReveal } from '../hooks/useIntersectionReveal';
 import { featuredProject, secondaryProjects, sectionVisibility } from '../lib/content';
@@ -23,7 +24,9 @@ export function Work() {
         {featuredProject ? <FeaturedCaseStudy project={featuredProject} /> : null}
 
         {secondaryProjects.length > 0 ? (
-          <ProjectCarousel projects={secondaryProjects} />
+          <div className="reveal-stagger" style={{ '--stagger-idx': 1 } as CSSProperties}>
+            <ProjectCarousel projects={secondaryProjects} />
+          </div>
         ) : null}
       </div>
     </section>

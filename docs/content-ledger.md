@@ -92,6 +92,18 @@
 
 ---
 
+## 5.5. Project 05 — LINGUAFLOW (`https://github.com/Mr-Faisal-0/Linguaflow`)
+
+| Content item | Proposed website placement | Exact source | Evidence | Confidence | Publication status | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Repository URL & visibility: `https://github.com/Mr-Faisal-0/Linguaflow` | Project card / case study link | GitHub API `repos/Mr-Faisal-0/Linguaflow` | Public repository (`private: false`), default branch `main`, commit `0836a4f` | High | Approved | Publicly accessible, MIT licensed. |
+| Hosted Web Studio URL: `https://mr-faisal-0.github.io/Linguaflow/` | Project card `Live demo` link | `curl -sI` + `.github/workflows/deploy-pages.yml` run `47640409253` | Live GitHub Pages deployment returns `HTTP/2 200` serving static Vite/React bundle (`index-CWDfUio9.js`); runs client-side in browser Web Workers | High | Approved | Client-side execution without a required backend; downloads open Hugging Face weights on first model use unless cached. |
+| Downloadable source archive: `public/downloads/Linguaflow-main.zip` | Project card `Download ZIP` link | `https://github.com/Mr-Faisal-0/Linguaflow/archive/refs/heads/main.zip` | Verified `321 KB` (`212` tracked source files, 0 secrets, 0 `.git`/`node_modules`) matching owner's `Linguaflow-main` snapshot | High | Approved | Served directly from `public/downloads/Linguaflow-main.zip` with `download="Linguaflow-main.zip"`. |
+| Language & model registries (`47` languages, `21` SHA-256 models), subtitle codecs, glossary protection, routing & Web Worker pipeline | Project Engineering, Implementation & Metrics | `packages/language-registry/src/index.ts`, `packages/model-registry/catalog.json`, `packages/translation-routing/src/index.ts`, `apps/web/src/workers/ai.worker.ts`, `apps/web/src/services/pipelineRunner.ts`, `tests/*/*.test.ts` | Directly verified 47 languages, 21 model entries with SHA-256 checksums, commercial-safe gating on `NLLB-200` (`CC-BY-NC-4.0`), and passing `Web CI` run `47640409177` (5 Vitest test files across unit, sync, integration, performance) | High | Approved | Verified in source and CI. |
+| Android native source & Android CI boundary | Project Outcome & `scopeNote` | `apps/android/**`, `.github/workflows/android-ci.yml` run `47640409261`, `releases` API | Kotlin + Compose + Room + ONNX Runtime + C++ JNI (`linguaflow_jni.cpp`) source exists in repo; however `Android CI` run `47640409261` failed at `Setup Android SDK` before Gradle build/test, and `releases` is `[]` | High (limitation verified) | Approved (with explicit disclosure) | Disclosed honestly in `status` and `scopeNote`: Web Studio is deployed and Web CI passes; Android APK release is not yet published. |
+
+---
+
 ## 6. Credentials, Achievements, Skills & Spoken Languages Ledger
 
 | Content item | Proposed website placement | Exact source | Evidence | Confidence | Publication status | Notes |

@@ -1,6 +1,6 @@
 import type { Project } from '../data/types';
-import { isHttpUrl, resolvePublicAssetUrl } from '../lib/content';
-import { ArrowUpRightIcon, GithubIcon } from './Icons';
+import { isHttpUrl, resolveDownloadMeta, resolvePublicAssetUrl } from '../lib/content';
+import { ArrowUpRightIcon, DownloadIcon, GithubIcon } from './Icons';
 import { ProjectDiagram } from './ProjectDiagram';
 
 export function ProjectCard({
@@ -11,6 +11,7 @@ export function ProjectCard({
   indexLabel: string;
 }) {
   const showDemo = isHttpUrl(project.demoUrl);
+  const downloadMeta = resolveDownloadMeta(project.downloadUrl);
   const screenshotUrl = resolvePublicAssetUrl(project.screenshot);
 
   return (
@@ -74,17 +75,33 @@ export function ProjectCard({
           <span className="sr-only"> for {project.title} on GitHub (opens in new tab)</span>
         </a>
 
-        {showDemo ? (
-          <a
-            className="project-card__demo-link"
-            href={project.demoUrl!}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span>Live demo</span>
-            <ArrowUpRightIcon />
-            <span className="sr-only"> of {project.title} (opens in new tab)</span>
-          </a>
+        {showDemo || downloadMeta ? (
+          <div className="project-card__secondary-actions">
+            {showDemo ? (
+              <a
+                className="project-card__demo-link"
+                href={project.demoUrl!}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>Live demo</span>
+                <ArrowUpRightIcon />
+                <span className="sr-only"> of {project.title} (opens in new tab)</span>
+              </a>
+            ) : null}
+
+            {downloadMeta ? (
+              <a
+                className="project-card__demo-link project-card__download-link"
+                href={downloadMeta.href}
+                download={downloadMeta.filename}
+              >
+                <DownloadIcon />
+                <span>{project.downloadLabel ?? 'Download ZIP'}</span>
+                <span className="sr-only"> source archive for {project.title}</span>
+              </a>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </article>

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { portfolio } from '../data/portfolio';
 import { useIntersectionReveal } from '../hooks/useIntersectionReveal';
 import { sectionVisibility, visibleExperience } from '../lib/content';
@@ -20,8 +21,12 @@ export function Experience() {
         <SectionHead id="experience" text={portfolio.text.experience} />
 
         <ol className="exp-timeline">
-          {visibleExperience.map((entry) => (
-            <li key={entry.id} className="exp-item">
+          {visibleExperience.map((entry, index) => (
+            <li
+              key={entry.id}
+              className="exp-item reveal-stagger"
+              style={{ '--stagger-idx': Math.min(index, 5) } as CSSProperties}
+            >
               <div className="exp-item__dates">
                 <span>
                   {entry.start} — {entry.end?.trim() ? entry.end : 'Present'}

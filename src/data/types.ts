@@ -9,6 +9,7 @@ export interface ProjectMetric {
 
 export type ProjectArchitectureKind =
   | 'recommendation'
+  | 'translation-studio'
   | 'security-pipeline'
   | 'control-plane'
   | 'risk-terminal';
@@ -43,6 +44,10 @@ export interface Project {
   repoUrl: string;
   /** Set only when an independently functioning live deployment is verified. */
   demoUrl?: string | null;
+  /** Optional verified downloadable source archive inside public/ or https:// URL. */
+  downloadUrl?: string | null;
+  /** Optional custom button/link label for `downloadUrl` (defaults to "Download ZIP"). */
+  downloadLabel?: string;
   /** Optional real screenshot path in public/ (never use conceptual SVG as screenshot). */
   screenshot?: string | null;
   hidden?: boolean;

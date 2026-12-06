@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { portfolio } from '../data/portfolio';
 import { useIntersectionReveal } from '../hooks/useIntersectionReveal';
 import { educationMilestones, sectionVisibility } from '../lib/content';
@@ -20,7 +21,11 @@ export function Education() {
         <SectionHead id="education" text={portfolio.text.education} />
 
         <div className="education-layout">
-          <article className="degree-card" aria-label="Undergraduate degree details">
+          <article
+            className="degree-card reveal-stagger"
+            style={{ '--stagger-idx': 0 } as CSSProperties}
+            aria-label="Undergraduate degree details"
+          >
             <div className="degree-card__top">
               <span className="badge badge--accent">{education.status}</span>
               <span className="mono-label">{education.dates}</span>
@@ -47,11 +52,15 @@ export function Education() {
             </dl>
           </article>
 
-          <div className="milestones-col">
+          <div className="milestones-col reveal-stagger" style={{ '--stagger-idx': 1 } as CSSProperties}>
             <h3 className="mono-heading">Education &amp; Milestones Ledger</h3>
             <ol className="milestone-list">
-              {educationMilestones.map((item) => (
-                <li key={item.id} className="milestone-item">
+              {educationMilestones.map((item, index) => (
+                <li
+                  key={item.id}
+                  className="milestone-item reveal-stagger"
+                  style={{ '--stagger-idx': Math.min(index, 5) } as CSSProperties}
+                >
                   <span className="milestone-item__date">{item.date}</span>
                   <div className="milestone-item__content">
                     <span className="milestone-item__kind">{item.kind}</span>

@@ -45,6 +45,38 @@ export function Header() {
     return () => mql.removeEventListener('change', onChange);
   }, []);
 
+  // Track full-page scroll progress via CSS variable for browsers without scroll() timeline.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (reducedMotion) {
+      root.style.setProperty('--scroll-progress', '0');
+      return;
+    }
+
+    let rafId: number | null = null;
+    const syncProgress = () => {
+      rafId = null;
+      const docHeight = root.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+      root.style.setProperty('--scroll-progress', ratio.toFixed(4));
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(syncProgress);
+      }
+    };
+
+    syncProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [reducedMotion]);
+
   // Track which primary section is active inside the viewport.
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
@@ -147,6 +179,7 @@ export function Header() {
           </ul>
         </nav>
       </div>
+      {!reducedMotion ? <span className="scroll-progress" aria-hidden="true" /> : null}
     </header>
   );
 }

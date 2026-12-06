@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { portfolio } from '../data/portfolio';
 import { useIntersectionReveal } from '../hooks/useIntersectionReveal';
 import { sectionVisibility, visibleAboutParagraphs } from '../lib/content';
@@ -20,13 +21,17 @@ export function About() {
         <SectionHead id="about" text={portfolio.text.about} />
 
         <div className="about-layout">
-          <div className="about-prose">
+          <div className="about-prose reveal-stagger" style={{ '--stagger-idx': 0 } as CSSProperties}>
             {visibleAboutParagraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
 
-          <aside className="about-rail" aria-label="Profile overview">
+          <aside
+            className="about-rail reveal-stagger"
+            style={{ '--stagger-idx': 1 } as CSSProperties}
+            aria-label="Profile overview"
+          >
             <dl className="about-facts">
               <div>
                 <dt>Positioning</dt>

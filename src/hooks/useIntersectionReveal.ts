@@ -19,6 +19,17 @@ export function useIntersectionReveal<T extends HTMLElement>() {
     const node = ref.current;
     if (!node || typeof IntersectionObserver === 'undefined') return;
 
+    const checkImmediate = () => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96) {
+        setRevealed(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (checkImmediate()) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -29,11 +40,19 @@ export function useIntersectionReveal<T extends HTMLElement>() {
           }
         }
       },
-      { threshold: 0.05, rootMargin: '0px 0px -24px 0px' },
+      { threshold: 0.05, rootMargin: '0px 0px -32px 0px' },
     );
 
     observer.observe(node);
-    return () => observer.disconnect();
+    const onHashChange = () => {
+      if (checkImmediate()) observer.disconnect();
+    };
+    window.addEventListener('hashchange', onHashChange);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('hashchange', onHashChange);
+    };
   }, [reducedMotion, revealed]);
 
   return { ref, revealed: reducedMotion || revealed };

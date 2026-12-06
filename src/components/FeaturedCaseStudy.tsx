@@ -1,15 +1,18 @@
 import type { Project } from '../data/types';
-import { isHttpUrl, resolvePublicAssetUrl } from '../lib/content';
+import { isHttpUrl, resolveDownloadMeta, resolvePublicAssetUrl } from '../lib/content';
 import { CaseStudyDrawer } from './CaseStudyDrawer';
-import { ArrowUpRightIcon, GithubIcon } from './Icons';
+import { ArrowUpRightIcon, DownloadIcon, GithubIcon } from './Icons';
+import { LinguaflowArchitecture } from './LinguaflowArchitecture';
+import { ProjectDiagram } from './ProjectDiagram';
 import { SkillZenArchitecture } from './SkillZenArchitecture';
 
 export function FeaturedCaseStudy({ project }: { project: Project }) {
   const showDemo = isHttpUrl(project.demoUrl);
+  const downloadMeta = resolveDownloadMeta(project.downloadUrl);
   const screenshotUrl = resolvePublicAssetUrl(project.screenshot);
 
   return (
-    <article className="featured-case" aria-labelledby={`featured-${project.id}`}>
+    <article className="featured-case reveal-stagger" aria-labelledby={`featured-${project.id}`}>
       <div className="featured-case__header">
         <div className="featured-case__meta">
           <span className="badge badge--accent">Featured Case Study · 01</span>
@@ -51,8 +54,12 @@ export function FeaturedCaseStudy({ project }: { project: Project }) {
             />
             <figcaption className="arch-caption">Application screenshot — {project.title}</figcaption>
           </figure>
-        ) : (
+        ) : project.architectureType === 'translation-studio' ? (
+          <LinguaflowArchitecture />
+        ) : project.architectureType === 'recommendation' ? (
           <SkillZenArchitecture />
+        ) : (
+          <ProjectDiagram kind={project.architectureType} title={project.title} />
         )}
       </div>
 
@@ -104,6 +111,18 @@ export function FeaturedCaseStudy({ project }: { project: Project }) {
               Live demo
               <ArrowUpRightIcon />
               <span className="sr-only"> of {project.title} (opens in new tab)</span>
+            </a>
+          ) : null}
+
+          {downloadMeta ? (
+            <a
+              className="btn btn--outline"
+              href={downloadMeta.href}
+              download={downloadMeta.filename}
+            >
+              <DownloadIcon />
+              {project.downloadLabel ?? 'Download ZIP'}
+              <span className="sr-only"> source archive for {project.title}</span>
             </a>
           ) : null}
         </div>

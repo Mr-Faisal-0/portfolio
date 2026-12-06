@@ -26,7 +26,7 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders identity, single H1, 4 repositories, hidden empty Experience, and active Resume links', () => {
+  it('renders identity, single H1, 5 repositories, LINGUAFLOW demo/ZIP, hidden Experience, and Resume links', () => {
     const { container } = render(<App />);
 
     // Single H1 invariant
@@ -60,29 +60,41 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     }
     expect(skills.querySelectorAll('progress, [role="progressbar"]')).toHaveLength(0);
 
-    // All 4 exact GitHub repo links present with safe external attributes
+    // All 5 exact GitHub repo links present with safe external attributes
     const expectedUrls = [
+      'https://github.com/Mr-Faisal-0/Linguaflow',
       'https://github.com/Mr-Faisal-0/skillzen-ai',
       'https://github.com/Mr-Faisal-0/ObsidianSentinel-',
       'https://github.com/Mr-Faisal-0/SovereignMesh',
       'https://github.com/Mr-Faisal-0/Aegisquant',
     ];
     const repoLinks = screen.getAllByRole('link', { name: /View repository/i });
-    expect(repoLinks).toHaveLength(4);
+    expect(repoLinks).toHaveLength(5);
     expectedUrls.forEach((url, idx) => {
       expect(repoLinks[idx]).toHaveAttribute('href', url);
       expect(repoLinks[idx]).toHaveAttribute('target', '_blank');
       expect(repoLinks[idx]).toHaveAttribute('rel', 'noopener noreferrer');
     });
 
+    // LINGUAFLOW live demo & direct source ZIP download links
+    const demoLink = screen.getByRole('link', { name: /Live demo of LINGUAFLOW/i });
+    expect(demoLink).toHaveAttribute('href', 'https://mr-faisal-0.github.io/Linguaflow/');
+    expect(demoLink).toHaveAttribute('target', '_blank');
+    expect(demoLink).toHaveAttribute('rel', 'noopener noreferrer');
+
+    const zipLink = screen.getByRole('link', { name: /Download ZIP source archive for LINGUAFLOW/i });
+    expect(zipLink).toHaveAttribute('href', expect.stringContaining('downloads/Linguaflow-main.zip'));
+    expect(zipLink).toHaveAttribute('download', 'Linguaflow-main.zip');
+
+    // LINGUAFLOW featured architecture & SkillZen AI source-verified weights
+    expect(screen.getByText('47 Languages')).toBeInTheDocument();
+    expect(screen.getByText('40 / 30 / 20 / 10%')).toBeInTheDocument();
+    expect(screen.getByText(/not a live application screenshot/i)).toBeInTheDocument();
+
     // No nested anchors inside project cards
     container.querySelectorAll('.project-card a a').forEach(() => {
       throw new Error('Nested anchor found inside .project-card');
     });
-
-    // SkillZen AI shows source-verified weights & explanatory diagram caption
-    expect(screen.getByText('40 / 30 / 20 / 10%')).toBeInTheDocument();
-    expect(screen.getByText(/not a live application screenshot/i)).toBeInTheDocument();
 
     // No phone number anywhere in rendered document text
     expect(container.textContent).not.toMatch(/(?:\+91[\s-]?)?[6-9]\d{9}\b/);
@@ -135,9 +147,10 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
 
   it('renders static Welcome under prefers-reduced-motion: reduce', () => {
     mockMatchMedia(true, true);
-    render(<App />);
+    const { container } = render(<App />);
     const welcome = document.getElementById('top')!;
     expect(welcome).toHaveClass('welcome--static');
+    expect(container.querySelector('.scroll-progress')).toBeNull();
   });
 
   it('operates mobile navigation menu and restores focus on Escape', () => {
@@ -158,29 +171,30 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
   it('expands 5-stage case study and navigates carousel via buttons, dots, and arrows', () => {
     render(<App />);
 
-    // Featured SkillZen AI drawer
-    const szTrigger = screen.getByRole('button', {
+    // Featured LINGUAFLOW drawer
+    const featuredTrigger = screen.getByRole('button', {
       name: /Expand full 5-stage engineering breakdown/i,
     });
-    expect(szTrigger).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(szTrigger);
-    expect(szTrigger).toHaveAttribute('aria-expanded', 'true');
+    expect(featuredTrigger).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(featuredTrigger);
+    expect(featuredTrigger).toHaveAttribute('aria-expanded', 'true');
 
-    // Carousel accessibility & navigation
+    // Carousel accessibility & navigation (SkillZen AI, Obsidian Sentinel, Sovereign Mesh, Aegisquant)
     const carousel = screen.getByRole('region', { name: /Additional engineering projects/i });
     expect(carousel).toHaveAttribute('aria-roledescription', 'carousel');
-    expect(within(carousel).getByText('1 of 3')).toBeInTheDocument();
+    expect(within(carousel).getByText('1 of 4')).toBeInTheDocument();
+    expect(within(carousel).getByRole('heading', { name: 'SkillZen AI' })).toBeInTheDocument();
 
     const nextBtn = within(carousel).getByRole('button', { name: /Next project/i });
     fireEvent.click(nextBtn);
-    expect(within(carousel).getByText('2 of 3')).toBeInTheDocument();
+    expect(within(carousel).getByText('2 of 4')).toBeInTheDocument();
 
-    const dot3 = within(carousel).getByRole('button', { name: /Show Aegisquant/i });
-    fireEvent.click(dot3);
-    expect(within(carousel).getByText('3 of 3')).toBeInTheDocument();
+    const dot4 = within(carousel).getByRole('button', { name: /Show Aegisquant/i });
+    fireEvent.click(dot4);
+    expect(within(carousel).getByText('4 of 4')).toBeInTheDocument();
 
-    fireEvent.keyDown(dot3, { key: 'ArrowLeft' });
-    expect(within(carousel).getByText('2 of 3')).toBeInTheDocument();
+    fireEvent.keyDown(dot4, { key: 'ArrowLeft' });
+    expect(within(carousel).getByText('3 of 4')).toBeInTheDocument();
   });
 
   it('filters Credentials accurately, verifies genuine certificates, and operates lightbox', () => {

@@ -76,6 +76,20 @@ export function CheckIcon() {
   );
 }
 
+export function DownloadIcon() {
+  return (
+    <svg className="icon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M8 2.5V10.5M8 10.5L5 7.5M8 10.5L11 7.5M2.5 12.5V13.5H13.5V12.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function MenuIcon({ open }: { open: boolean }) {
   return (
     <svg className="icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">

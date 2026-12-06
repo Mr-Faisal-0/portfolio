@@ -28,6 +28,17 @@ export function resolvePublicAssetUrl(relativeOrUrl?: string | null): string | n
   return `${base}${raw.replace(/^\.?\/+/, '')}`;
 }
 
+/** Resolves a verified local or remote archive path along with a clean download filename. */
+export function resolveDownloadMeta(
+  relativeOrUrl?: string | null,
+): { href: string; filename?: string } | null {
+  const href = resolvePublicAssetUrl(relativeOrUrl);
+  if (!href) return null;
+  const cleanPath = relativeOrUrl!.trim().split('?')[0] ?? '';
+  const filename = cleanPath.split('/').pop()?.trim() || undefined;
+  return { href, filename };
+}
+
 export function isProjectComplete(project: Project): boolean {
   return (
     !project.hidden &&

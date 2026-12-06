@@ -125,6 +125,7 @@ for (const project of portfolio.projects) {
       errors.push(`Metric missing label/value/evidence at ${prefix}.metrics[${mIdx}]`);
     }
   }
+  checkOptionalAsset(project.downloadUrl, `${prefix}.downloadUrl`);
   checkOptionalAsset(project.screenshot, `${prefix}.screenshot`);
 }
 

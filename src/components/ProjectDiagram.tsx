@@ -11,6 +11,78 @@ export function ProjectDiagram({
   kind: ProjectArchitectureKind;
   title: string;
 }) {
+  if (kind === 'recommendation') {
+    return (
+      <svg
+        className="card-diagram"
+        viewBox="0 0 420 156"
+        role="img"
+        aria-label={`Conceptual ML pipeline diagram for ${title}: Student Profile CGPA/SGPA eligibility gate into 50% TF-IDF Cosine Similarity and 40/30/20/10% Weighted Rubric to 5 VTU Company Matches and Skill Gaps.`}
+      >
+        <rect x="1" y="1" width="418" height="154" rx="2" className="diag-frame" />
+        <text x="14" y="22" className="diag-label">CONCEPTUAL ML PIPELINE // SKILLZEN AI</text>
+        <line x1="14" y1="30" x2="406" y2="30" className="diag-rule" />
+
+        <rect x="14" y="46" width="110" height="72" rx="2" className="diag-node" />
+        <text x="24" y="66" className="diag-kicker">ELIGIBILITY</text>
+        <text x="24" y="84" className="diag-title">CGPA &amp; SGPA</text>
+        <text x="24" y="100" className="diag-sub">Synonym Normalize</text>
+
+        <path d="M126 82H150M144 77L150 82L144 87" className="diag-arrow" />
+
+        <rect x="154" y="46" width="114" height="72" rx="2" className="diag-node diag-node--accent" />
+        <text x="164" y="66" className="diag-kicker">HYBRID SCORE</text>
+        <text x="164" y="84" className="diag-title">50% TF-IDF</text>
+        <text x="164" y="100" className="diag-sub">40/30/20/10% Rubric</text>
+
+        <path d="M270 82H294M288 77L294 82L288 87" className="diag-arrow" />
+
+        <rect x="298" y="46" width="108" height="72" rx="2" className="diag-node diag-node--anchor" />
+        <text x="308" y="66" className="diag-kicker diag-kicker--inv">OUTPUT</text>
+        <text x="308" y="84" className="diag-title diag-title--inv">VTU Matches</text>
+        <text x="308" y="100" className="diag-sub diag-sub--inv">Skill Gap Actions</text>
+
+        <text x="14" y="140" className="diag-foot">Explanatory diagram · Verified against app/ai_engine.py &amp; ai_engine_advanced.py</text>
+      </svg>
+    );
+  }
+
+  if (kind === 'translation-studio') {
+    return (
+      <svg
+        className="card-diagram"
+        viewBox="0 0 420 156"
+        role="img"
+        aria-label={`Conceptual local AI pipeline diagram for ${title}: 16 kHz PCM extraction and Silero VAD chunking to Whisper ONNX ASR and OPUS-MT/M2M-100 translation to 47-language Studio subtitle export.`}
+      >
+        <rect x="1" y="1" width="418" height="154" rx="2" className="diag-frame" />
+        <text x="14" y="22" className="diag-label">CONCEPTUAL PIPELINE // WEB &amp; ANDROID LOCAL AI</text>
+        <line x1="14" y1="30" x2="406" y2="30" className="diag-rule" />
+
+        <rect x="14" y="46" width="110" height="72" rx="2" className="diag-node" />
+        <text x="24" y="66" className="diag-kicker">AUDIO &amp; VAD</text>
+        <text x="24" y="84" className="diag-title">16 kHz PCM</text>
+        <text x="24" y="100" className="diag-sub">Web Audio · FFmpeg · JNI</text>
+
+        <path d="M126 82H150M144 77L150 82L144 87" className="diag-arrow" />
+
+        <rect x="154" y="46" width="114" height="72" rx="2" className="diag-node diag-node--accent" />
+        <text x="164" y="66" className="diag-kicker">ASR &amp; NMT</text>
+        <text x="164" y="84" className="diag-title">Whisper + OPUS</text>
+        <text x="164" y="100" className="diag-sub">WebGPU/WASM · ONNX</text>
+
+        <path d="M270 82H294M288 77L294 82L288 87" className="diag-arrow" />
+
+        <rect x="298" y="46" width="108" height="72" rx="2" className="diag-node diag-node--anchor" />
+        <text x="308" y="66" className="diag-kicker diag-kicker--inv">STUDIO</text>
+        <text x="308" y="84" className="diag-title diag-title--inv">47 Languages</text>
+        <text x="308" y="100" className="diag-sub diag-sub--inv">SRT · VTT · ASS · Offline</text>
+
+        <text x="14" y="140" className="diag-foot">Explanatory diagram · Local browser workers &amp; native Android runtime</text>
+      </svg>
+    );
+  }
+
   if (kind === 'security-pipeline') {
     return (
       <svg

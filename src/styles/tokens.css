@@ -55,7 +55,7 @@
 
   /* Motion */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-reveal: 600ms;
-  --stagger-step: 70ms;
+  --duration-reveal: 700ms;
+  --stagger-step: 80ms;
   --duration-ui: 220ms;
 }

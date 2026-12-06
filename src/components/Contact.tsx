@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { portfolio } from '../data/portfolio';
 import { useIntersectionReveal } from '../hooks/useIntersectionReveal';
 import { isFilled, isHttpUrl, resumeHref, sectionVisibility } from '../lib/content';
@@ -86,7 +86,7 @@ export function Contact() {
         <SectionHead id="contact" text={portfolio.text.contact} />
 
         <div className="contact-layout">
-          <div className="contact-lead">
+          <div className="contact-lead reveal-stagger" style={{ '--stagger-idx': 0 } as CSSProperties}>
             <p className="contact-lead__text">{contact.invitation}</p>
 
             <div className="contact-primary-box">
@@ -129,7 +129,10 @@ export function Contact() {
             </div>
           </div>
 
-          <div className="contact-links-panel">
+          <div
+            className="contact-links-panel reveal-stagger"
+            style={{ '--stagger-idx': 1 } as CSSProperties}
+          >
             <p className="mono-heading">Direct Channels</p>
             <ul className="contact-channels">
               {hasGithub ? (

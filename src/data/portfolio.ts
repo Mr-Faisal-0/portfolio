@@ -81,7 +81,7 @@ export const portfolio: PortfolioData = {
     work: {
       index: '01',
       label: 'Selected Work',
-      heading: 'Four engineered systems, audited against source.',
+      heading: 'Five engineered systems, audited against source.',
       blurb:
         'Each case study distinguishes implemented functionality from scaffolded roadmaps and cites its exact GitHub repository.',
     },
@@ -131,17 +131,91 @@ export const portfolio: PortfolioData = {
     },
   },
 
-  featuredProjectId: 'skillzen-ai',
+  featuredProjectId: 'linguaflow',
 
   projects: [
+    {
+      id: 'linguaflow',
+      title: 'LINGUAFLOW',
+      tagline: 'Local-First AI Media Translation & Multilingual Subtitle Studio',
+      role: 'Sole Developer — Monorepo Architecture, On-Device ML Pipelines, Web & Android',
+      status: 'Web Studio Deployed · Android Source Built',
+      featured: true,
+      order: 1,
+      architectureType: 'translation-studio',
+      summary:
+        'Open-source, local-first AI media translation and subtitle studio spanning Web (React 19, Vite, Web Workers, Transformers.js) and Android (Kotlin, Jetpack Compose, ONNX Runtime, JNI C++), supporting 47 languages, 21 cataloged models, and synchronized SRT/VTT/ASS editing without cloud uploads.',
+      problem:
+        'Translating video, lecture, and podcast audio into synchronized multilingual subtitles typically requires uploading private media to third-party cloud APIs, introducing recurring costs, network latency, and privacy exposure.',
+      approach:
+        'Architected a monorepo separating six shared TypeScript domain packages—contracts, language registry, subtitle codecs, glossary protection, translation routing, and SHA-256 model catalog—from browser Web Worker inference and native Android ONNX/JNI execution.',
+      engineering: [
+        'Extracts 16 kHz mono Float32 PCM via native Web Audio API with FFmpeg.wasm fallback on Web (apps/web/src/services/mediaProbe.ts) and MediaExtractor/MediaCodec + JNI C++ DC-offset normalization on Android (linguaflow_jni.cpp).',
+        'Slices speech into bounded 20–30s overlapping chunks with Silero VAD v5 / frame-RMS gating before running multilingual Whisper ONNX ASR (WebGPU with automatic WASM fallback on Web; ONNX Runtime + NNAPI on Android).',
+        'Routes translation pairs across OPUS-MT, M2M-100, and opt-in NLLB-200 (CC-BY-NC-4.0 blocked by default) alongside IndexedDB/Room Translation Memory caching and placeholder-masked glossary protection.',
+        'Verifies Hugging Face model artifacts against cataloged SHA-256 digests and enforces Strict Offline Mode (allowRemoteModels = false / local_files_only = true) in Web Workers and native device storage.',
+      ],
+      implementation: [
+        '12-route React 19 + Tailwind CSS + Zustand studio deployed to GitHub Pages covering Translation Studio, Live Translate, Subtitle Editor, Model Library, Language Explorer, Glossary & TM, Privacy Center, and Diagnostics.',
+        'Shared pure packages covering 47 languages (including RTL Arabic, Urdu, Hebrew, and Persian), Unicode SRT/WebVTT/ASS round-trip parsers and serializers, CPS/line-length diagnostics, and 21 cataloged VAD/ASR/NMT models.',
+        'Vitest suites across unit, synchronization, integration, and throughput specs verified in Web CI, paired with native Kotlin/Compose + Room + WorkManager + C++ JNI Android app source.',
+      ],
+      decisions: [
+        'Disabled non-commercial NLLB-200 (CC-BY-NC-4.0) by default behind explicit settings opt-in and separated commercial-safe routing rules in both TypeScript and Kotlin.',
+        'Isolated Transformers.js inference and HTTP Range Hugging Face downloads inside dedicated ES module Web Workers so playback and subtitle editing stay responsive.',
+        'Externalized model binaries to verified on-demand Hugging Face downloads rather than bundling large weights in source control or static web bundles.',
+      ],
+      outcome: [
+        'Deployed the live client-side Web Studio to GitHub Pages with passing Web CI (registry validation, license audit, ESLint, TypeScript, Vitest unit/sync/integration/throughput tests, and Vite build).',
+        'Delivered full Android native source (Kotlin, Compose, Media3 ExoPlayer, ONNX Runtime, C++ JNI) synced to the shared JSON language and model catalogs, plus a downloadable source ZIP directly from this portfolio.',
+      ],
+      scopeNote:
+        'Verification boundary: Web CI and the live GitHub Pages Web Studio pass automated checks and run locally in the browser (downloading open weights from Hugging Face on first use unless cached for Strict Offline Mode). Android CI currently fails at the GitHub Actions Setup Android SDK step prior to Gradle compilation, and no compiled APK release is published yet.',
+      metrics: [
+        {
+          label: 'Language Coverage',
+          value: '47 Languages',
+          evidence: 'packages/language-registry/src/index.ts (47 entries)',
+        },
+        {
+          label: 'Model Catalog',
+          value: '21 Models (SHA-256)',
+          evidence: 'packages/model-registry/catalog.json (21 entries)',
+        },
+        {
+          label: 'Web CI & Tests',
+          value: '5 Vitest Files Passing',
+          evidence: '.github/workflows/web-ci.yml & tests/*/*.test.ts',
+        },
+      ],
+      stack: [
+        'TypeScript',
+        'React',
+        'Vite',
+        'Tailwind CSS',
+        'Zustand',
+        'Web Workers',
+        'Transformers.js',
+        'ONNX Runtime',
+        'FFmpeg.wasm',
+        'Kotlin',
+        'C++ JNI',
+        'Vitest',
+      ],
+      repoUrl: 'https://github.com/Mr-Faisal-0/Linguaflow',
+      demoUrl: 'https://mr-faisal-0.github.io/Linguaflow/',
+      downloadUrl: 'downloads/Linguaflow-main.zip',
+      downloadLabel: 'Download ZIP',
+      screenshot: null,
+    },
     {
       id: 'skillzen-ai',
       title: 'SkillZen AI',
       tagline: 'VTU Internship Recommendation & Skill-Gap Platform',
       role: 'Sole Developer — End-to-End Architecture, ML Scoring & Full-Stack',
       status: 'Implemented · Public Repository',
-      featured: true,
-      order: 1,
+      featured: false,
+      order: 2,
       architectureType: 'recommendation',
       summary:
         'Full-stack Flask and scikit-learn internship matching platform tailored for VTU students, combining CGPA/SGPA eligibility gates, weighted profile scoring, TF-IDF cosine similarity, and prioritized skill-gap feedback.',
@@ -213,7 +287,7 @@ export const portfolio: PortfolioData = {
       role: 'Sole Developer — Detection Engine, API Hardening & React UI',
       status: 'Phases 1–2 Implemented · Phases 3–4 Lab Previews',
       featured: false,
-      order: 2,
+      order: 3,
       architectureType: 'security-pipeline',
       summary:
         'FastAPI and React/TypeScript security operations platform featuring a declarative YAML detection engine mapped to MITRE ATT&CK, sliding-window correlation, strict API hardening, and an interactive telemetry dashboard.',
@@ -284,7 +358,7 @@ export const portfolio: PortfolioData = {
       role: 'Sole Developer — Control Plane Schema, Core API & Topology UI',
       status: 'Phase 1 Core Prototype · Phases 2–7 Scaffolded',
       featured: false,
-      order: 3,
+      order: 4,
       architectureType: 'control-plane',
       summary:
         'Phase 1 prototype of a local-first multi-region control plane built with FastAPI, SQLite WAL, and React, providing a 5-table resilience schema, region registry APIs, and an interactive SVG topology and outage-simulation shell.',
@@ -352,7 +426,7 @@ export const portfolio: PortfolioData = {
       role: 'Sole Developer — ML Scoring, Explainability, RAG Analyst & Full-Stack',
       status: 'Full-Stack Prototype (Synthetic Data) · CI Passing',
       featured: false,
-      order: 4,
+      order: 5,
       architectureType: 'risk-terminal',
       summary:
         'Full-stack institutional risk and anomaly surveillance prototype combining scikit-learn risk scoring, additive Shapley-style logit attribution, PSI/KS feature drift telemetry, and a grounded document research analyst.',
@@ -604,7 +678,7 @@ export const portfolio: PortfolioData = {
       title: 'Ship',
       summary:
         'Deliver usable software, document implementation decisions and setup steps clearly, and make the codebase maintainable by another engineer.',
-      projectLinkLabel: 'Applied across all four repositories',
+      projectLinkLabel: 'Applied across all five repositories',
       projectEvidence:
         'Provided reproducible local run instructions, environment templates, CI workflows, and transparent real-vs-simulated disclosures.',
     },

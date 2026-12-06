@@ -244,6 +244,10 @@ code {
   font-size: var(--text-xs);
 }
 
+.btn:hover {
+  transform: translateY(-1px);
+}
+
 .btn--primary {
   background-color: var(--color-anchor);
   color: var(--text-on-anchor);
@@ -295,19 +299,56 @@ code {
   border-radius: var(--radius-sm);
 }
 
-/* Shared Editorial Reveal System (opacity + 16px translateY, <= 6 staggered items) */
+/* Shared Editorial Reveal System (opacity + GPU translate3d/scale, <= 6 staggered items) */
+.section .section-head__kicker,
+.section .section-head__heading,
+.section .section-head__blurb {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity var(--duration-reveal) var(--ease-editorial),
+    transform var(--duration-reveal) var(--ease-editorial);
+}
+
+.section .section-head__heading {
+  transition-delay: 70ms;
+}
+
+.section .section-head__blurb {
+  transition-delay: 140ms;
+}
+
+.section .section-head__rule {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 620ms var(--ease-editorial) 80ms;
+}
+
+.section.is-revealed .section-head__kicker,
+.section.is-revealed .section-head__heading,
+.section.is-revealed .section-head__blurb {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.section.is-revealed .section-head__rule {
+  transform: scaleX(1);
+}
+
 .section .reveal-stagger {
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
+  transform: translate3d(0, 26px, 0) scale(0.988);
   transition:
     opacity var(--duration-reveal) var(--ease-editorial),
     transform var(--duration-reveal) var(--ease-editorial);
   transition-delay: calc(var(--stagger-idx, 0) * var(--stagger-step));
+  will-change: opacity, transform;
 }
 
 .section.is-revealed .reveal-stagger {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -323,6 +364,10 @@ code {
     animation-iteration-count: 1 !important;
   }
 
+  .section .section-head__kicker,
+  .section .section-head__heading,
+  .section .section-head__blurb,
+  .section .section-head__rule,
   .section .reveal-stagger {
     opacity: 1;
     transform: none;

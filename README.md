@@ -124,7 +124,7 @@ Add a new object inside `portfolio.projects`:
   status: 'Implemented',
   featured: false,
   order: 5,
-  architectureType: 'risk-terminal', // 'recommendation' | 'security-pipeline' | 'control-plane' | 'risk-terminal'
+  architectureType: 'risk-terminal', // 'recommendation' | 'translation-studio' | 'security-pipeline' | 'control-plane' | 'risk-terminal'
   summary: 'Two-sentence evidence-backed summary.',
   problem: 'Context and problem statement.',
   approach: 'How the problem was decomposed.',
@@ -138,6 +138,7 @@ Add a new object inside `portfolio.projects`:
   stack: ['Python', 'FastAPI'],
   repoUrl: 'https://github.com/Mr-Faisal-0/my-ml-system',
   demoUrl: null,                     // Set to verified https:// URL only when live
+  downloadUrl: null,                 // Optional archive path inside public/ (e.g. 'downloads/archive.zip')
   screenshot: null,                  // Optional filename inside public/
 }
 ```
