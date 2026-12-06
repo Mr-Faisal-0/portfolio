@@ -67,6 +67,30 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     }
     expect(skills.querySelectorAll('progress, [role="progressbar"]')).toHaveLength(0);
 
+    // Hero 10s looping video with default-unmuted audio toggle and packet-filling-page buffer
+    const video = document.querySelector('.hero-video') as HTMLVideoElement;
+    expect(video).toBeInTheDocument();
+    expect(video).toHaveAttribute('src', expect.stringContaining('media/hero-pipeline.mp4'));
+    expect(video.loop).toBe(true);
+    expect(video.muted).toBe(false);
+
+    const muteBtn = screen.getByRole('button', { name: /Mute video audio/i });
+    expect(muteBtn).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(muteBtn);
+    expect(video.muted).toBe(true);
+    expect(screen.getByRole('button', { name: /Unmute video audio/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Unmute video audio/i }));
+    expect(video.muted).toBe(false);
+
+    fireEvent(video, new Event('waiting'));
+    expect(document.querySelector('.packet-loader')).toBeInTheDocument();
+    expect(document.querySelector('.hero-video__buffer')).toHaveAttribute('role', 'status');
+    fireEvent(video, new Event('canplay'));
+    expect(document.querySelector('.packet-loader')).toBeNull();
+
     // All 5 exact GitHub repo links present with safe external attributes
     const expectedUrls = [
       'https://github.com/Mr-Faisal-0/Linguaflow',
@@ -237,22 +261,46 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     fireEvent.click(within(section).getByRole('button', { name: /All/i }));
     expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(10);
 
-    // Open Lightbox on first certificate image, step next, and close with Escape restoring focus
+    // Open Lightbox on first certificate image, confirm portal onto document.body, step next/prev, and close with Escape
     const inspectBtns = within(section).getAllByRole('button', {
       name: /Inspect certificate image/i,
     });
     expect(inspectBtns).toHaveLength(10);
     fireEvent.click(inspectBtns[0]);
 
-    const dialog = screen.getByRole('dialog');
+    let dialog = screen.getByRole('dialog');
+    expect(dialog.parentElement).toBe(document.body);
+    expect(section.contains(dialog)).toBe(false);
+    expect(document.body.style.overflow).toBe('hidden');
     expect(within(dialog).getByText('Introduction to Generative AI - Art of the Possible')).toBeInTheDocument();
 
     fireEvent.click(within(dialog).getByRole('button', { name: /Next certificate/i }));
     expect(within(dialog).getByText('Cyber Job Simulation')).toBeInTheDocument();
 
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(within(dialog).getByText('Claude Code in action')).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'ArrowLeft' });
+    expect(within(dialog).getByText('Cyber Job Simulation')).toBeInTheDocument();
+
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.body.style.overflow).toBe('');
     expect(document.activeElement).toBe(inspectBtns[0]);
+
+    // Click every remaining certificate sequentially and close via button/backdrop without interference
+    inspectBtns.forEach((btn, idx) => {
+      fireEvent.click(btn);
+      dialog = screen.getByRole('dialog');
+      expect(dialog.parentElement).toBe(document.body);
+      expect(within(dialog).getByText(new RegExp(`· ${idx + 1} of 10`))).toBeInTheDocument();
+      const closeTarget =
+        idx % 2 === 0
+          ? dialog.querySelector('.lightbox__close')!
+          : dialog.querySelector('.lightbox__backdrop')!;
+      fireEvent.click(closeTarget);
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
   });
 
   it('copies primary email with live status announcement and handles clipboard errors', async () => {
@@ -396,5 +444,20 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
 
     // Restore default
     applyThemeToDocument('sovereign-trust');
+  });
+
+  it('shows the packet-filling-page buffer loader immediately when ?bufferPreview=1 is active', () => {
+    window.history.replaceState(null, '', '/?bufferPreview=1');
+    try {
+      render(<App />);
+      const loader = document.querySelector('.hero-video__buffer .packet-loader');
+      expect(loader).toBeInTheDocument();
+      expect(screen.getByText('Buffering stream')).toBeInTheDocument();
+      expect(loader?.querySelectorAll('.packet-dot')).toHaveLength(3);
+      expect(loader?.querySelector('.packet-page__frame')).toBeInTheDocument();
+      expect(loader?.querySelectorAll('.packet-page__fill')).toHaveLength(3);
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
   });
 });

@@ -513,6 +513,10 @@ code {
   transform: translate3d(var(--parallax-x), var(--parallax-y), 0);
 }
 
+[data-tilt] .hero-video {
+  transform: scale(1.02) translate3d(var(--parallax-x), var(--parallax-y), 0);
+}
+
 .float-3d {
   animation: float-3d-idle 8.5s ease-in-out infinite;
 }

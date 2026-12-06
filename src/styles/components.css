@@ -433,6 +433,184 @@
   line-height: 1.5;
 }
 
+/* Hero Video Window, Translucent Audio Toggle & Packet-Filling Page Buffer */
+.hero-video-shell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: calc(var(--radius-md) - 2px);
+  background-color: color-mix(in srgb, var(--color-canvas) 75%, transparent);
+  border: 1px solid color-mix(in srgb, #ffffff 35%, var(--border-subtle));
+}
+
+.hero-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-video__buffer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background-color: color-mix(in srgb, var(--color-canvas) 35%, transparent);
+  pointer-events: none;
+}
+
+.packet-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--surface-elevated) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid color-mix(in srgb, #ffffff 52%, var(--border-subtle));
+  box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--color-anchor) 22%, transparent);
+}
+
+.packet-loader__svg {
+  width: 5.5rem;
+  height: auto;
+}
+
+.packet-dot {
+  fill: var(--accent-ink);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: packet-fill-travel 1.35s var(--ease-editorial) infinite;
+}
+
+.packet-dot--2 {
+  fill: var(--text-primary);
+  animation-delay: 0.32s;
+}
+
+.packet-dot--3 {
+  fill: var(--color-accent);
+  animation-delay: 0.64s;
+}
+
+.packet-page__frame {
+  fill: var(--color-canvas);
+  stroke: var(--text-primary);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.packet-page__fold {
+  stroke: var(--text-primary);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  fill: var(--surface-tint);
+}
+
+.packet-page__track {
+  fill: var(--border-subtle);
+  opacity: 0.45;
+}
+
+.packet-page__fill {
+  fill: var(--accent-ink);
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: page-line-fill 1.35s var(--ease-editorial) infinite;
+}
+
+.packet-page__fill--2 {
+  fill: var(--text-primary);
+  animation-delay: 0.32s;
+}
+
+.packet-page__fill--3 {
+  fill: var(--color-accent);
+  animation-delay: 0.64s;
+}
+
+.packet-loader__label {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+@keyframes packet-fill-travel {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  75% {
+    transform: translate3d(46px, 0, 0) scale(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(54px, 0, 0) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes page-line-fill {
+  0%,
+  15% {
+    transform: scaleX(0.15);
+    opacity: 0.45;
+  }
+  65%,
+  85% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0.15);
+    opacity: 0.45;
+  }
+}
+
+.hero-video__audio-btn {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.125rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  background-color: color-mix(in srgb, var(--color-canvas) 62%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid color-mix(in srgb, #ffffff 58%, var(--border-strong));
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--color-anchor) 24%, transparent);
+  transition:
+    background-color var(--duration-ui) var(--ease-editorial),
+    border-color var(--duration-ui) var(--ease-editorial),
+    transform var(--duration-ui) var(--ease-editorial);
+}
+
+.hero-video__audio-btn:hover {
+  background-color: color-mix(in srgb, var(--color-canvas) 82%, transparent);
+  border-color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
 /* Hero Pipeline SVG */
 .pipeline-svg {
   width: 100%;
@@ -1571,11 +1749,13 @@
   text-underline-offset: 3px;
 }
 
-/* Lightbox (conditional when certificate images exist) */
+/* Lightbox (conditional when certificate images exist, portaled to document.body) */
 .lightbox {
   position: fixed;
   inset: 0;
-  z-index: 300;
+  z-index: 1000;
+  isolation: isolate;
+  overscroll-behavior: contain;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1585,10 +1765,24 @@
 .lightbox__backdrop {
   position: fixed;
   inset: 0;
+  z-index: 0;
   border: 0;
   padding: 0;
   background-color: rgba(10, 14, 24, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   cursor: pointer;
+}
+
+@keyframes lightbox-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
 .lightbox__dialog {
@@ -1599,7 +1793,10 @@
   overflow-y: auto;
   background-color: var(--color-canvas);
   border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.52);
   padding: clamp(1rem, 3vw, 1.75rem);
+  animation: lightbox-enter 200ms var(--ease-editorial) both;
 }
 
 .lightbox__header {
@@ -1640,6 +1837,7 @@
   background-color: var(--color-anchor);
   color: var(--text-on-anchor);
   border: 0;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -1648,10 +1846,12 @@
 .lightbox__body {
   background-color: #ffffff;
   border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
   padding: 0.5rem;
 }
 
 .lightbox__body img {
+  display: block;
   width: 100%;
   max-height: 68vh;
   object-fit: contain;
@@ -2185,6 +2385,8 @@
   .svg-pulse-ring,
   .arch-flow-stream,
   .diag-flow-stream,
+  .packet-dot,
+  .packet-page__fill,
   .section.is-revealed .arch-line--animated {
     animation: none !important;
     transform: none !important;

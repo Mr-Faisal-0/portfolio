@@ -122,6 +122,19 @@ export function useInteractive3D(enabled: boolean): void {
     };
 
     const handlePointerInput = (event: PointerEvent, isPress: boolean) => {
+      if (document.querySelector('[aria-modal="true"]')) {
+        if (activeEl) {
+          const prevBody = bodies.get(activeEl);
+          if (prevBody) {
+            releaseTiltBody(prevBody, 0, 0, lastPointerType === 'touch');
+            delete activeEl.dataset.tilting;
+          }
+          activeEl = null;
+          startLoop();
+        }
+        return;
+      }
+
       updateSpotlight(event);
 
       const now = performance.now();

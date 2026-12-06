@@ -111,3 +111,41 @@ export function MenuIcon({ open }: { open: boolean }) {
     </svg>
   );
 }
+
+export function VolumeOnIcon() {
+  return (
+    <svg className="icon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M2.5 6.2H5.1L8.5 3.3V12.7L5.1 9.8H2.5V6.2Z"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10.9 5.6C11.6 6.3 12 7.1 12 8C12 8.9 11.6 9.7 10.9 10.4M12.9 3.8C14 4.9 14.6 6.4 14.6 8C14.6 9.6 14 11.1 12.9 12.2"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function VolumeMutedIcon() {
+  return (
+    <svg className="icon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M2.5 6.2H5.1L8.5 3.3V12.7L5.1 9.8H2.5V6.2Z"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M11 6L14.5 9.5M14.5 6L11 9.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

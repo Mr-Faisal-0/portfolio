@@ -1,7 +1,7 @@
 import { portfolio } from '../data/portfolio';
 import { resumeHref, sectionVisibility } from '../lib/content';
 import { ArrowUpRightIcon } from './Icons';
-import { PipelineIllustration } from './PipelineIllustration';
+import { PipelineVideo } from './PipelineVideo';
 
 function HighlightHeadline({ text, emphasis }: { text: string; emphasis: string }) {
   const index = emphasis ? text.indexOf(emphasis) : -1;
@@ -76,7 +76,7 @@ export function Hero() {
             data-tilt=""
             data-tilt-max="6"
           >
-            <PipelineIllustration />
+            <PipelineVideo />
           </div>
           <figcaption className="caption">{hero.figureCaption}</figcaption>
         </figure>

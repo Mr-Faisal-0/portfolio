@@ -84,6 +84,8 @@ function checkOptionalAsset(assetPath, label) {
 
 checkOptionalAsset(portfolio.site.socialImage, 'site.socialImage');
 checkOptionalAsset(portfolio.person.resume, 'person.resume');
+checkOptionalAsset('media/hero-pipeline.mp4', 'hero.video');
+checkOptionalAsset('media/hero-pipeline.vtt', 'hero.captions');
 
 function checkUniqueIds(items, label) {
   const seen = new Set();

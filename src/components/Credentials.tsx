@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { portfolio } from '../data/portfolio';
 import type { Credential, CredentialCategory } from '../data/types';
 import { useIntersectionReveal } from '../hooks/useIntersectionReveal';
@@ -27,24 +28,54 @@ export function Credentials() {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const { ref, revealed } = useIntersectionReveal<HTMLElement>();
 
-  const imageCredentials = visibleCredentials.filter((c) =>
-    Boolean(resolvePublicAssetUrl(c.certificateImage)),
+  const imageCredentials = useMemo(
+    () => visibleCredentials.filter((c) => Boolean(resolvePublicAssetUrl(c.certificateImage))),
+    [],
   );
 
-  // Manage keyboard handling & focus restoration for certificate lightbox.
+  const isLightboxOpen = Boolean(lightboxCred);
+
+  const closeLightbox = () => {
+    setLightboxCred(null);
+    triggerRef.current?.focus({ preventScroll: true });
+  };
+
+  // Focus close button only when initially opening, and lock background page scroll while open.
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+
+    closeBtnRef.current?.focus({ preventScroll: true });
+
+    const prevOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
+    };
+  }, [isLightboxOpen]);
+
+  // Manage keyboard navigation & Escape closing while lightbox is open.
   useEffect(() => {
     if (!lightboxCred) return;
-    closeBtnRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         setLightboxCred(null);
-        triggerRef.current?.focus();
+        triggerRef.current?.focus({ preventScroll: true });
       } else if (event.key === 'ArrowRight' && imageCredentials.length > 1) {
+        event.preventDefault();
         const idx = imageCredentials.findIndex((c) => c.id === lightboxCred.id);
         setLightboxCred(imageCredentials[(idx + 1) % imageCredentials.length]);
       } else if (event.key === 'ArrowLeft' && imageCredentials.length > 1) {
+        event.preventDefault();
         const idx = imageCredentials.findIndex((c) => c.id === lightboxCred.id);
         setLightboxCred(
           imageCredentials[(idx - 1 + imageCredentials.length) % imageCredentials.length],
@@ -181,99 +212,98 @@ export function Credentials() {
         </ul>
       </div>
 
-      {lightboxCred && lightboxImg ? (
-        <div
-          className="lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="lightbox-title"
-        >
-          <button
-            type="button"
-            className="lightbox__backdrop"
-            aria-label="Close certificate preview"
-            tabIndex={-1}
-            onClick={() => {
-              setLightboxCred(null);
-              triggerRef.current?.focus();
-            }}
-          />
-          <div className="lightbox__dialog">
-            <div className="lightbox__header">
-              <div>
-                <p className="mono-label">
-                  {lightboxCred.category} · {lightboxCred.completionDate}
-                  {imageCredentials.length > 1
-                    ? ` · ${lightboxIdx + 1} of ${imageCredentials.length}`
-                    : ''}
-                </p>
-                <h3 id="lightbox-title" className="lightbox__title">
-                  {lightboxCred.name}
-                </h3>
-                <p className="lightbox__issuer">{lightboxCred.issuer}</p>
-              </div>
+      {lightboxCred && lightboxImg && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              className="lightbox"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="lightbox-title"
+            >
+              <button
+                type="button"
+                className="lightbox__backdrop"
+                aria-label="Close certificate preview"
+                tabIndex={-1}
+                onClick={closeLightbox}
+              />
+              <div className="lightbox__dialog">
+                <div className="lightbox__header">
+                  <div>
+                    <p className="mono-label">
+                      {lightboxCred.category} · {lightboxCred.completionDate}
+                      {imageCredentials.length > 1
+                        ? ` · ${lightboxIdx + 1} of ${imageCredentials.length}`
+                        : ''}
+                    </p>
+                    <h3 id="lightbox-title" className="lightbox__title">
+                      {lightboxCred.name}
+                    </h3>
+                    <p className="lightbox__issuer">{lightboxCred.issuer}</p>
+                  </div>
 
-              <div className="lightbox__actions">
-                {imageCredentials.length > 1 ? (
-                  <div className="lightbox__nav">
+                  <div className="lightbox__actions">
+                    {imageCredentials.length > 1 ? (
+                      <div className="lightbox__nav">
+                        <button
+                          type="button"
+                          className="carousel-btn"
+                          aria-label="Previous certificate"
+                          onClick={() => stepLightbox(-1)}
+                        >
+                          <ChevronLeftIcon />
+                        </button>
+                        <button
+                          type="button"
+                          className="carousel-btn"
+                          aria-label="Next certificate"
+                          onClick={() => stepLightbox(1)}
+                        >
+                          <ChevronRightIcon />
+                        </button>
+                      </div>
+                    ) : null}
+
                     <button
+                      ref={closeBtnRef}
                       type="button"
-                      className="carousel-btn"
-                      aria-label="Previous certificate"
-                      onClick={() => stepLightbox(-1)}
+                      className="lightbox__close"
+                      aria-label="Close certificate preview"
+                      onClick={closeLightbox}
                     >
-                      <ChevronLeftIcon />
-                    </button>
-                    <button
-                      type="button"
-                      className="carousel-btn"
-                      aria-label="Next certificate"
-                      onClick={() => stepLightbox(1)}
-                    >
-                      <ChevronRightIcon />
+                      Close ×
                     </button>
                   </div>
+                </div>
+
+                <div className="lightbox__body">
+                  <img
+                    key={lightboxCred.id}
+                    src={lightboxImg}
+                    decoding="async"
+                    alt={`${lightboxCred.name} certificate issued by ${lightboxCred.issuer}`}
+                  />
+                </div>
+
+                {isHttpUrl(lightboxCred.verificationUrl) ? (
+                  <div className="lightbox__footer">
+                    <a
+                      href={lightboxCred.verificationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cred-verify-link"
+                    >
+                      <span>Verify credential externally</span>
+                      <ArrowUpRightIcon />
+                      <span className="sr-only"> (opens in new tab)</span>
+                    </a>
+                  </div>
                 ) : null}
-
-                <button
-                  ref={closeBtnRef}
-                  type="button"
-                  className="lightbox__close"
-                  aria-label="Close certificate preview"
-                  onClick={() => {
-                    setLightboxCred(null);
-                    triggerRef.current?.focus();
-                  }}
-                >
-                  Close ×
-                </button>
               </div>
-            </div>
-
-            <div className="lightbox__body">
-              <img
-                src={lightboxImg}
-                alt={`${lightboxCred.name} certificate issued by ${lightboxCred.issuer}`}
-              />
-            </div>
-
-            {isHttpUrl(lightboxCred.verificationUrl) ? (
-              <div className="lightbox__footer">
-                <a
-                  href={lightboxCred.verificationUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="cred-verify-link"
-                >
-                  <span>Verify credential externally</span>
-                  <ArrowUpRightIcon />
-                  <span className="sr-only"> (opens in new tab)</span>
-                </a>
-              </div>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
     </section>
   );
 }
