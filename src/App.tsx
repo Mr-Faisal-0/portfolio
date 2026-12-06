@@ -10,10 +10,20 @@ import { Hero } from './components/Hero';
 import { Skills } from './components/Skills';
 import { Welcome } from './components/Welcome';
 import { Work } from './components/Work';
+import { useInteractive3D } from './hooks/useInteractive3D';
+import { useReducedMotion } from './hooks/useReducedMotion';
 
 export default function App() {
+  const reducedMotion = useReducedMotion();
+  useInteractive3D(!reducedMotion);
+
   return (
     <>
+      <div className="ambient-backdrop" aria-hidden="true">
+        <span className="ambient-orb ambient-orb--one" />
+        <span className="ambient-orb ambient-orb--two" />
+        <span className="ambient-orb ambient-orb--three" />
+      </div>
       <a className="skip-link" href="#main">
         Skip to content
       </a>

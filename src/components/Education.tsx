@@ -22,7 +22,9 @@ export function Education() {
 
         <div className="education-layout">
           <article
-            className="degree-card reveal-stagger"
+            className="degree-card glass-surface reveal-stagger"
+            data-tilt=""
+            data-tilt-max="4"
             style={{ '--stagger-idx': 0 } as CSSProperties}
             aria-label="Undergraduate degree details"
           >

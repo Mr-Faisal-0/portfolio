@@ -3,7 +3,7 @@
   min-height: 100svh;
   display: flex;
   align-items: stretch;
-  background-color: var(--color-canvas);
+  background-color: transparent;
   border-bottom: 1px solid var(--border-subtle);
   position: relative;
   view-timeline-name: --welcome-view;
@@ -128,9 +128,11 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background-color: var(--header-backdrop);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-subtle);
+  background-color: color-mix(in srgb, var(--color-canvas) 76%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-bottom: 1px solid color-mix(in srgb, #ffffff 35%, var(--border-subtle));
+  box-shadow: 0 8px 28px -18px color-mix(in srgb, var(--color-anchor) 18%, transparent);
   transform: translate3d(0, 0, 0);
   transition: transform 260ms var(--ease-editorial), border-color var(--duration-ui);
 }
@@ -390,6 +392,17 @@
   border-radius: 50%;
   background-color: var(--accent-ink);
   box-shadow: 0 0 0 3px var(--surface-tint);
+  animation: status-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes status-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px var(--surface-tint);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 26%, transparent);
+  }
 }
 
 .hero__actions {
@@ -406,10 +419,9 @@
 }
 
 .hero__illustration-frame {
-  background-color: var(--surface-elevated);
-  border: 1px solid var(--border-subtle);
   padding: clamp(0.75rem, 2vw, 1.25rem);
-  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, #ffffff 42%, var(--border-subtle));
+  border-radius: var(--radius-md);
 }
 
 .caption {
@@ -493,6 +505,14 @@
   animation: draw-line 900ms var(--ease-editorial) forwards;
 }
 
+.svg-signal-stream {
+  stroke: var(--accent-ink);
+  stroke-width: 1.8;
+  fill: none;
+  stroke-dasharray: 5 11;
+  animation: signal-flow 1.4s linear infinite;
+}
+
 .svg-arrow-head {
   stroke: var(--border-strong);
   stroke-width: 1.4;
@@ -508,6 +528,49 @@
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
   animation: draw-line 1200ms var(--ease-editorial) forwards;
+}
+
+.svg-curve-stream {
+  stroke: var(--accent-ink);
+  stroke-width: 2;
+  fill: none;
+  stroke-dasharray: 6 18;
+  opacity: 0.78;
+  animation: signal-flow 2.2s linear infinite;
+}
+
+.svg-pulse-ring {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.4;
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svg-ring-pulse 2.4s ease-out infinite;
+}
+
+@keyframes signal-flow {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes svg-ring-pulse {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
 }
 
 .svg-node {
@@ -569,11 +632,10 @@
 
 /* ── 3. Featured Case Study (SkillZen AI) ────────────────────────────────── */
 .featured-case {
-  background-color: var(--surface-elevated);
-  border: 1px solid var(--border-strong);
+  border: 1px solid color-mix(in srgb, #ffffff 42%, var(--border-strong));
   border-top: 3px solid var(--color-accent);
   padding: clamp(1.5rem, 4vw, 3rem);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 
 .featured-case__meta {
@@ -674,8 +736,11 @@
 }
 
 .arch-figure {
-  background-color: var(--color-canvas);
-  border: 1px solid var(--border-subtle);
+  background-color: color-mix(in srgb, var(--color-canvas) 62%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, #ffffff 36%, var(--border-subtle));
+  border-radius: var(--radius-sm);
   padding: clamp(0.75rem, 2vw, 1.25rem);
 }
 
@@ -769,6 +834,16 @@
 .section.is-revealed .arch-line--animated {
   stroke-dasharray: 1;
   animation: draw-line 900ms var(--ease-editorial) 180ms both;
+}
+
+.arch-flow-stream,
+.diag-flow-stream {
+  stroke: var(--accent-ink);
+  stroke-width: 1.6;
+  fill: none;
+  stroke-dasharray: 4 12;
+  opacity: 0.72;
+  animation: signal-flow 1.8s linear infinite;
 }
 
 .arch-arrow-fill {
@@ -1082,17 +1157,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  background-color: var(--surface-elevated);
-  border: 1px solid var(--border-strong);
+  border: 1px solid color-mix(in srgb, #ffffff 42%, var(--border-strong));
   padding: clamp(1.25rem, 3vw, 2rem);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   flex: 1 1 auto;
-  transition: border-color var(--duration-ui), transform var(--duration-ui) var(--ease-editorial);
 }
 
 .project-card:hover {
   border-color: var(--text-primary);
-  transform: translateY(-2px);
 }
 
 .project-card__kicker {
@@ -1119,8 +1191,9 @@
 }
 
 .project-card__visual {
-  border: 1px solid var(--border-subtle);
-  background-color: var(--color-canvas);
+  border: 1px solid color-mix(in srgb, #ffffff 36%, var(--border-subtle));
+  background-color: color-mix(in srgb, var(--color-canvas) 62%, transparent);
+  border-radius: var(--radius-sm);
 }
 
 .card-diagram {
@@ -1380,16 +1453,13 @@
   flex-direction: column;
   gap: 0.65rem;
   padding: clamp(1.25rem, 2.5vw, 1.75rem);
-  background-color: var(--surface-elevated);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid color-mix(in srgb, #ffffff 42%, var(--border-subtle));
   border-top: 2px solid var(--color-accent);
-  border-radius: var(--radius-sm);
-  transition: border-color var(--duration-ui), transform var(--duration-ui) var(--ease-editorial);
+  border-radius: var(--radius-md);
 }
 
 .cred-card:hover {
   border-color: var(--border-strong);
-  transform: translateY(-2px);
 }
 
 .cred-card__meta {
@@ -1604,28 +1674,25 @@
 }
 
 .approach-step {
-  padding-left: var(--space-3);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid color-mix(in srgb, #ffffff 38%, var(--border-subtle));
   border-left: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
 @media (min-width: 900px) {
+  .approach-grid {
+    gap: var(--space-2);
+    border-top: 0;
+  }
+
   .approach-step {
-    padding: var(--space-3) var(--space-3) var(--space-2) 0;
-    border-left: 0;
-    border-right: 1px solid var(--border-subtle);
-    padding-left: var(--space-3);
-  }
-
-  .approach-step:first-child {
-    padding-left: 0;
-  }
-
-  .approach-step:last-child {
-    border-right: 0;
-    padding-right: 0;
+    padding: clamp(1.25rem, 2vw, 1.5rem);
+    border: 1px solid color-mix(in srgb, #ffffff 40%, var(--border-subtle));
+    border-top: 2px solid var(--border-strong);
   }
 }
 
@@ -1733,9 +1800,9 @@
 }
 
 .degree-card {
-  background-color: var(--surface-elevated);
-  border: 1px solid var(--border-strong);
+  border: 1px solid color-mix(in srgb, #ffffff 42%, var(--border-strong));
   border-top: 3px solid var(--color-anchor);
+  border-radius: var(--radius-md);
   padding: clamp(1.25rem, 3vw, 2rem);
 }
 
@@ -1852,8 +1919,10 @@
 }
 
 .skill-category {
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--border-strong);
+  padding: clamp(1.1rem, 2.2vw, 1.5rem);
+  border: 1px solid color-mix(in srgb, #ffffff 40%, var(--border-subtle));
+  border-top: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
 }
 
 .skill-category__title {
@@ -1906,8 +1975,8 @@
 
 .about-rail {
   padding: var(--space-3);
-  background-color: var(--surface-elevated);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid color-mix(in srgb, #ffffff 42%, var(--border-subtle));
+  border-radius: var(--radius-md);
 }
 
 .about-facts {
@@ -1958,8 +2027,8 @@
 .contact-primary-box {
   margin-top: var(--space-3);
   padding: var(--space-3);
-  background-color: var(--surface-elevated);
-  border: 1px solid var(--border-strong);
+  border: 1px solid color-mix(in srgb, #ffffff 42%, var(--border-strong));
+  border-radius: var(--radius-md);
 }
 
 .contact-email-row {
@@ -2017,8 +2086,9 @@
 
 .contact-links-panel {
   padding: var(--space-3);
-  background-color: var(--surface-tint);
-  border: 1px solid var(--border-subtle);
+  background-color: color-mix(in srgb, var(--surface-tint) 70%, transparent);
+  border: 1px solid color-mix(in srgb, #ffffff 40%, var(--border-subtle));
+  border-radius: var(--radius-md);
 }
 
 .contact-channels {
@@ -2104,6 +2174,12 @@
   .hero__copy,
   .hero__figure,
   .featured-case__visual,
+  .meta-status__dot,
+  .svg-signal-stream,
+  .svg-curve-stream,
+  .svg-pulse-ring,
+  .arch-flow-stream,
+  .diag-flow-stream,
   .section.is-revealed .arch-line--animated {
     animation: none !important;
     transform: none !important;

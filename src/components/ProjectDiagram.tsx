@@ -29,6 +29,7 @@ export function ProjectDiagram({
         <text x="24" y="100" className="diag-sub">Synonym Normalize</text>
 
         <path d="M126 82H150M144 77L150 82L144 87" className="diag-arrow" />
+        <path d="M126 82H148" className="diag-flow-stream" />
 
         <rect x="154" y="46" width="114" height="72" rx="2" className="diag-node diag-node--accent" />
         <text x="164" y="66" className="diag-kicker">HYBRID SCORE</text>
@@ -36,6 +37,7 @@ export function ProjectDiagram({
         <text x="164" y="100" className="diag-sub">40/30/20/10% Rubric</text>
 
         <path d="M270 82H294M288 77L294 82L288 87" className="diag-arrow" />
+        <path d="M270 82H292" className="diag-flow-stream" />
 
         <rect x="298" y="46" width="108" height="72" rx="2" className="diag-node diag-node--anchor" />
         <text x="308" y="66" className="diag-kicker diag-kicker--inv">OUTPUT</text>
@@ -65,6 +67,7 @@ export function ProjectDiagram({
         <text x="24" y="100" className="diag-sub">Web Audio · FFmpeg · JNI</text>
 
         <path d="M126 82H150M144 77L150 82L144 87" className="diag-arrow" />
+        <path d="M126 82H148" className="diag-flow-stream" />
 
         <rect x="154" y="46" width="114" height="72" rx="2" className="diag-node diag-node--accent" />
         <text x="164" y="66" className="diag-kicker">ASR &amp; NMT</text>
@@ -72,6 +75,7 @@ export function ProjectDiagram({
         <text x="164" y="100" className="diag-sub">WebGPU/WASM · ONNX</text>
 
         <path d="M270 82H294M288 77L294 82L288 87" className="diag-arrow" />
+        <path d="M270 82H292" className="diag-flow-stream" />
 
         <rect x="298" y="46" width="108" height="72" rx="2" className="diag-node diag-node--anchor" />
         <text x="308" y="66" className="diag-kicker diag-kicker--inv">STUDIO</text>
@@ -101,6 +105,7 @@ export function ProjectDiagram({
         <text x="24" y="100" className="diag-sub">Size Cap &amp; Rate Limit</text>
 
         <path d="M126 82H150M144 77L150 82L144 87" className="diag-arrow" />
+        <path d="M126 82H148" className="diag-flow-stream" />
 
         <rect x="154" y="46" width="114" height="72" rx="2" className="diag-node diag-node--accent" />
         <text x="164" y="66" className="diag-kicker">EVALUATE</text>
@@ -108,6 +113,7 @@ export function ProjectDiagram({
         <text x="164" y="100" className="diag-sub">60s Window · 15s Dedup</text>
 
         <path d="M270 82H294M288 77L294 82L288 87" className="diag-arrow" />
+        <path d="M270 82H292" className="diag-flow-stream" />
 
         <rect x="298" y="46" width="108" height="72" rx="2" className="diag-node diag-node--anchor" />
         <text x="308" y="66" className="diag-kicker diag-kicker--inv">CORRELATE</text>
@@ -137,6 +143,7 @@ export function ProjectDiagram({
         <text x="24" y="100" className="diag-sub diag-sub--inv">5-Table WAL Schema</text>
 
         <path d="M144 68L194 60M144 96L194 104" className="diag-arrow" />
+        <path d="M144 68L194 60M144 96L194 104" className="diag-flow-stream" />
 
         <rect x="196" y="42" width="102" height="36" rx="2" className="diag-node" />
         <text x="206" y="59" className="diag-title">US-East (Sim)</text>
@@ -175,6 +182,7 @@ export function ProjectDiagram({
       <text x="24" y="100" className="diag-sub">1,400 Synthetic Rows</text>
 
       <path d="M124 82H144M138 77L144 82L138 87" className="diag-arrow" />
+      <path d="M124 82H142" className="diag-flow-stream" />
 
       <rect x="148" y="46" width="122" height="72" rx="2" className="diag-node diag-node--anchor" />
       <text x="158" y="66" className="diag-kicker diag-kicker--inv">ML ENGINE</text>
@@ -182,6 +190,7 @@ export function ProjectDiagram({
       <text x="158" y="100" className="diag-sub diag-sub--inv">Attribution &amp; PSI/KS</text>
 
       <path d="M272 82H292M286 77L292 82L286 87" className="diag-arrow" />
+      <path d="M272 82H290" className="diag-flow-stream" />
 
       <rect x="296" y="46" width="110" height="72" rx="2" className="diag-node diag-node--accent" />
       <text x="306" y="66" className="diag-kicker">TERMINAL</text>

@@ -28,7 +28,9 @@ export function About() {
           </div>
 
           <aside
-            className="about-rail reveal-stagger"
+            className="about-rail glass-surface reveal-stagger"
+            data-tilt=""
+            data-tilt-max="4"
             style={{ '--stagger-idx': 1 } as CSSProperties}
             aria-label="Profile overview"
           >

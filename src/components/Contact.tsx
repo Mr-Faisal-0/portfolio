@@ -89,7 +89,11 @@ export function Contact() {
           <div className="contact-lead reveal-stagger" style={{ '--stagger-idx': 0 } as CSSProperties}>
             <p className="contact-lead__text">{contact.invitation}</p>
 
-            <div className="contact-primary-box">
+            <div
+              className="contact-primary-box glass-surface"
+              data-tilt=""
+              data-tilt-max="3.5"
+            >
               <div className="contact-email-row">
                 <a className="contact-email" href={`mailto:${person.email}`}>
                   {person.email}
@@ -130,7 +134,9 @@ export function Contact() {
           </div>
 
           <div
-            className="contact-links-panel reveal-stagger"
+            className="contact-links-panel glass-surface reveal-stagger"
+            data-tilt=""
+            data-tilt-max="3.5"
             style={{ '--stagger-idx': 1 } as CSSProperties}
           >
             <p className="mono-heading">Direct Channels</p>

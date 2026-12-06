@@ -12,7 +12,12 @@ export function FeaturedCaseStudy({ project }: { project: Project }) {
   const screenshotUrl = resolvePublicAssetUrl(project.screenshot);
 
   return (
-    <article className="featured-case reveal-stagger" aria-labelledby={`featured-${project.id}`}>
+    <article
+      className="featured-case glass-surface reveal-stagger"
+      data-tilt=""
+      data-tilt-max="2.2"
+      aria-labelledby={`featured-${project.id}`}
+    >
       <div className="featured-case__header">
         <div className="featured-case__meta">
           <span className="badge badge--accent">Featured Case Study · 01</span>

@@ -72,6 +72,7 @@ export function PipelineIllustration() {
       {/* Connector 01 -> 02 */}
       <g className="svg-connector">
         <path d="M178 180H218" className="svg-flow-line" pathLength={1} />
+        <path d="M178 180H218" className="svg-signal-stream" />
         <path d="M211 174L219 180L211 186" className="svg-arrow-head" />
       </g>
 
@@ -95,17 +96,23 @@ export function PipelineIllustration() {
           className="svg-curve"
           pathLength={1}
         />
+        <path
+          d="M244 272 C276 266, 294 226, 320 182 S368 104, 396 88"
+          className="svg-curve-stream"
+        />
 
         {/* Evaluation nodes */}
         <circle cx="244" cy="272" r="4.2" className="svg-node" />
         <circle cx="320" cy="182" r="4.2" className="svg-node" />
         <circle cx="354" cy="128" r="4.2" className="svg-node" />
+        <circle cx="396" cy="88" r="9" className="svg-pulse-ring" />
         <circle cx="396" cy="88" r="5.5" className="svg-node svg-node--accent" />
       </g>
 
       {/* Connector 02 -> 03 */}
       <g className="svg-connector">
         <path d="M420 180H460" className="svg-flow-line" pathLength={1} />
+        <path d="M420 180H460" className="svg-signal-stream" />
         <path d="M453 174L461 180L453 186" className="svg-arrow-head" />
       </g>
 

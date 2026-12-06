@@ -20,7 +20,7 @@ export function Hero() {
   const resume = resumeHref();
 
   return (
-    <section id="hero" className="hero" aria-labelledby="hero-title">
+    <section id="hero" className="hero" data-spotlight="true" aria-labelledby="hero-title">
       <div className="wrap hero__grid">
         <div className="hero__copy">
           <p className="eyebrow eyebrow--rule">{hero.eyebrow}</p>
@@ -71,7 +71,11 @@ export function Hero() {
         </div>
 
         <figure className="hero__figure">
-          <div className="hero__illustration-frame">
+          <div
+            className="hero__illustration-frame glass-surface float-3d"
+            data-tilt=""
+            data-tilt-max="6"
+          >
             <PipelineIllustration />
           </div>
           <figcaption className="caption">{hero.figureCaption}</figcaption>

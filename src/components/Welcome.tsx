@@ -66,6 +66,7 @@ export function Welcome() {
       id="top"
       ref={sectionRef}
       className={`welcome${reducedMotion ? ' welcome--static' : ''}`}
+      data-spotlight="true"
       aria-label="Introduction"
       aria-hidden={offScreen || undefined}
       inert={offScreen ? true : undefined}

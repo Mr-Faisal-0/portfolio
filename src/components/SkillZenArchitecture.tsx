@@ -47,9 +47,11 @@ export function SkillZenArchitecture() {
           y1="165"
           x2="184"
           y2="165"
-          className="arch-line"
+          className="arch-line arch-line--animated"
+          pathLength={1}
           markerEnd="url(#sz-arrow)"
         />
+        <line x1="152" y1="165" x2="182" y2="165" className="arch-flow-stream" />
 
         {/* Node 2: Feature Extraction & Gate */}
         <g>
@@ -64,14 +66,18 @@ export function SkillZenArchitecture() {
         {/* Branching Arrows to Dual Scorers */}
         <path
           d="M 332 138 L 368 96"
-          className="arch-line"
+          className="arch-line arch-line--animated"
+          pathLength={1}
           markerEnd="url(#sz-arrow)"
         />
+        <path d="M 332 138 L 366 98" className="arch-flow-stream" />
         <path
           d="M 332 192 L 368 234"
-          className="arch-line"
+          className="arch-line arch-line--animated"
+          pathLength={1}
           markerEnd="url(#sz-arrow)"
         />
+        <path d="M 332 192 L 366 232" className="arch-flow-stream" />
 
         {/* Branch A: TF-IDF + Cosine Similarity */}
         <g>
@@ -95,14 +101,18 @@ export function SkillZenArchitecture() {
         {/* Merge Arrows to Hybrid Ranker */}
         <path
           d="M 558 96 L 592 142"
-          className="arch-line"
+          className="arch-line arch-line--animated"
+          pathLength={1}
           markerEnd="url(#sz-arrow)"
         />
+        <path d="M 558 96 L 590 140" className="arch-flow-stream" />
         <path
           d="M 558 234 L 592 188"
-          className="arch-line"
+          className="arch-line arch-line--animated"
+          pathLength={1}
           markerEnd="url(#sz-arrow)"
         />
+        <path d="M 558 234 L 590 190" className="arch-flow-stream" />
 
         {/* Node 4: Hybrid Ranking & Outputs */}
         <g>

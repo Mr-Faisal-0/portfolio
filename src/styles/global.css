@@ -119,7 +119,8 @@ code {
 }
 
 .section--tint {
-  background-color: var(--surface-tint);
+  background-color: color-mix(in srgb, var(--surface-tint) 74%, transparent);
+  backdrop-filter: blur(8px);
 }
 
 /* Typographic Helpers */
@@ -294,8 +295,11 @@ code {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--text-secondary);
-  background-color: var(--surface-elevated);
-  border: 1px solid var(--border-subtle);
+  background-color: color-mix(in srgb, var(--surface-elevated) 68%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, #ffffff 38%, var(--border-subtle));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 55%, transparent);
   border-radius: var(--radius-sm);
 }
 
@@ -351,6 +355,207 @@ code {
   will-change: auto;
 }
 
+/* ── Ambient Backdrop, Glassmorphism & 3D Floating Interactions ─────────── */
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(84px);
+  will-change: transform;
+}
+
+.ambient-orb--one {
+  top: -12vh;
+  right: -8vw;
+  width: clamp(20rem, 42vw, 38rem);
+  height: clamp(20rem, 42vw, 38rem);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-accent) 26%, transparent) 0%,
+    transparent 70%
+  );
+  animation: ambient-drift-a 18s ease-in-out infinite alternate;
+}
+
+.ambient-orb--two {
+  top: 38vh;
+  left: -12vw;
+  width: clamp(22rem, 46vw, 40rem);
+  height: clamp(22rem, 46vw, 40rem);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-anchor) 10%, transparent) 0%,
+    color-mix(in srgb, var(--color-accent) 12%, transparent) 45%,
+    transparent 72%
+  );
+  animation: ambient-drift-b 23s ease-in-out infinite alternate;
+}
+
+.ambient-orb--three {
+  bottom: -14vh;
+  right: 14vw;
+  width: clamp(18rem, 36vw, 32rem);
+  height: clamp(18rem, 36vw, 32rem);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-accent) 22%, transparent) 0%,
+    transparent 72%
+  );
+  animation: ambient-drift-c 20s ease-in-out infinite alternate;
+}
+
+@keyframes ambient-drift-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-4vw, 6vh, 0) scale(1.08);
+  }
+}
+
+@keyframes ambient-drift-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(5vw, -5vh, 0) scale(1.06);
+  }
+}
+
+@keyframes ambient-drift-c {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-3vw, -6vh, 0) scale(1.1);
+  }
+}
+
+.glass-surface {
+  background-color: color-mix(in srgb, var(--surface-elevated) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border-color: color-mix(in srgb, #ffffff 42%, var(--border-subtle));
+  box-shadow:
+    0 14px 36px -16px color-mix(in srgb, var(--color-anchor) 16%, transparent),
+    0 4px 12px -4px color-mix(in srgb, var(--color-anchor) 8%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 68%, transparent);
+}
+
+[data-tilt] {
+  position: relative;
+  touch-action: pan-y;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --tilt-z: 0px;
+  --tilt-scale: 1;
+  --gx: 50%;
+  --gy: 50%;
+  --shadow-x: 0px;
+  --shadow-y: 14px;
+  --shadow-blur: 36px;
+  --parallax-x: 0px;
+  --parallax-y: 0px;
+  transition: border-color var(--duration-ui);
+}
+
+[data-tilt]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--gx) var(--gy),
+    color-mix(in srgb, #ffffff 62%, var(--color-accent) 22%),
+    transparent 62%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity 220ms var(--ease-editorial);
+}
+
+.section.is-revealed [data-tilt],
+[data-tilt]:not(.reveal-stagger) {
+  transform:
+    perspective(1100px)
+    translate3d(0, 0, var(--tilt-z))
+    rotateX(var(--tilt-x))
+    rotateY(var(--tilt-y))
+    scale(var(--tilt-scale));
+}
+
+[data-tilt][data-physics='active'] {
+  transition: border-color var(--duration-ui);
+  transition-delay: 0ms !important;
+  will-change: transform, box-shadow;
+  box-shadow:
+    var(--shadow-x) var(--shadow-y) var(--shadow-blur) -12px color-mix(in srgb, var(--color-anchor) 24%, transparent),
+    0 6px 16px -4px color-mix(in srgb, var(--color-anchor) 10%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 82%, transparent);
+}
+
+[data-tilt][data-tilting='true']::before {
+  opacity: 0.92;
+}
+
+[data-tilt] .card-diagram,
+[data-tilt] .arch-svg,
+[data-tilt] .pipeline-svg {
+  transform: translate3d(var(--parallax-x), var(--parallax-y), 0);
+}
+
+.float-3d {
+  animation: float-3d-idle 6.5s ease-in-out infinite;
+}
+
+[data-tilt][data-physics='active'].float-3d {
+  animation: none;
+}
+
+@keyframes float-3d-idle {
+  0%,
+  100% {
+    transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
+  }
+  50% {
+    transform: perspective(1100px) translate3d(0, -7px, 8px) rotateX(1.2deg) rotateY(-1.2deg);
+  }
+}
+
+[data-spotlight] {
+  position: relative;
+  --spot-x: 52%;
+  --spot-y: 44%;
+}
+
+[data-spotlight]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    560px circle at var(--spot-x) var(--spot-y),
+    color-mix(in srgb, var(--color-accent) 14%, transparent),
+    transparent 65%
+  );
+  transition: opacity 300ms ease;
+}
+
+[data-spotlight] > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -364,12 +569,23 @@ code {
     animation-iteration-count: 1 !important;
   }
 
+  .ambient-orb,
+  .float-3d {
+    animation: none !important;
+  }
+
   .section .section-head__kicker,
   .section .section-head__heading,
   .section .section-head__blurb,
   .section .section-head__rule,
-  .section .reveal-stagger {
+  .section .reveal-stagger,
+  [data-tilt] {
     opacity: 1;
-    transform: none;
+    transform: none !important;
+  }
+
+  [data-tilt]::before,
+  [data-spotlight]::before {
+    display: none;
   }
 }

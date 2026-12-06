@@ -15,7 +15,12 @@ export function ProjectCard({
   const screenshotUrl = resolvePublicAssetUrl(project.screenshot);
 
   return (
-    <article className="project-card" aria-labelledby={`project-${project.id}-title`}>
+    <article
+      className="project-card glass-surface"
+      data-tilt=""
+      data-tilt-max="5.5"
+      aria-labelledby={`project-${project.id}-title`}
+    >
       <div className="project-card__top">
         <div className="project-card__kicker">
           <span className="mono-index">{indexLabel}</span>

@@ -23,7 +23,9 @@ export function Skills() {
           {visibleSkills.map((group, index) => (
             <section
               key={group.id}
-              className="skill-category reveal-stagger"
+              className="skill-category glass-surface reveal-stagger"
+              data-tilt=""
+              data-tilt-max="4"
               style={{ '--stagger-idx': Math.min(index, 5) } as CSSProperties}
               aria-labelledby={`skill-cat-${group.id}`}
             >

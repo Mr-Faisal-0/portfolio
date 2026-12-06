@@ -23,7 +23,9 @@ export function Approach() {
           {visibleApproach.map((step, index) => (
             <li
               key={step.number}
-              className="approach-step reveal-stagger"
+              className="approach-step glass-surface reveal-stagger"
+              data-tilt=""
+              data-tilt-max="4.5"
               style={{ '--stagger-idx': Math.min(index, 5) } as CSSProperties}
             >
               <div className="approach-step__head">

@@ -123,7 +123,9 @@ export function Credentials() {
             return (
               <li
                 key={cred.id}
-                className="cred-card reveal-stagger"
+                className="cred-card glass-surface reveal-stagger"
+                data-tilt=""
+                data-tilt-max="5"
                 style={{ '--stagger-idx': Math.min(index, 5) } as CSSProperties}
               >
                 <div className="cred-card__meta">

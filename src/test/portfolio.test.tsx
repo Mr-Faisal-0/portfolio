@@ -1,6 +1,13 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
+import {
+  applyPointerTarget,
+  computeLightProjection,
+  createTiltBody,
+  releaseTiltBody,
+  stepTiltBody,
+} from '../lib/springPhysics';
 import { applyThemeToDocument, themes, type ThemeName } from '../theme/themes';
 
 function mockMatchMedia(reducedMotion = false, desktop = true) {
@@ -275,6 +282,99 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent(/Could not access clipboard/i);
     });
+  });
+
+  it('integrates damped spring-damper 3D physics, touch press/swipe momentum, and light shadow projection', () => {
+    const body = createTiltBody();
+    // Touch press near top-right corner triggers negative Z depression & corner torque
+    applyPointerTarget(body, 0.9, 0.1, 6, true, true);
+    expect(body.tz.target).toBe(-10);
+    expect(body.tz.velocity).toBeLessThan(0);
+    expect(body.ry.target).toBeCloseTo(4.8, 1);
+    expect(body.rx.target).toBeCloseTo(4.8, 1);
+
+    // Step spring forward and confirm real damped motion & opposing shadow projection
+    for (let i = 0; i < 12; i++) {
+      stepTiltBody(body, 1 / 60);
+    }
+    expect(body.ry.value).toBeGreaterThan(2);
+    expect(body.tz.value).toBeLessThan(-2);
+    const proj = computeLightProjection(body);
+    expect(proj.shadowX).toBeLessThan(0);
+    expect(proj.parallaxX).toBeGreaterThan(0);
+
+    // Swipe release transfers finger velocity into rotational momentum & rebounds to rest
+    releaseTiltBody(body, 600, -400, true);
+    expect(body.ry.velocity).toBeGreaterThan(20);
+    expect(body.tz.velocity).toBeGreaterThan(0);
+
+    let active = true;
+    for (let i = 0; i < 180 && active; i++) {
+      active = stepTiltBody(body, 1 / 60);
+    }
+    expect(active).toBe(false);
+    expect(body.rx.value).toBe(0);
+    expect(body.ry.value).toBe(0);
+    expect(body.tz.value).toBe(0);
+    expect(body.scale.value).toBe(1);
+  });
+
+  it('applies 3D floating tilt & glare variables on pointer/touch and stays inert under reduced motion', async () => {
+    mockMatchMedia(false, true);
+    const { unmount } = render(<App />);
+    const featured = document.querySelector('.featured-case') as HTMLElement;
+    expect(featured).toHaveClass('glass-surface');
+    expect(featured).toHaveAttribute('data-tilt');
+
+    vi.spyOn(featured, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 400,
+      height: 200,
+      right: 400,
+      bottom: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    fireEvent.pointerMove(featured, { clientX: 300, clientY: 50, pointerType: 'mouse' });
+    await waitFor(() => {
+      expect(featured.dataset.physics).toBe('active');
+      expect(featured.dataset.tilting).toBe('true');
+      expect(featured.style.getPropertyValue('--tilt-y')).not.toBe('0deg');
+      expect(featured.style.getPropertyValue('--shadow-x')).not.toBe('');
+    });
+
+    fireEvent.pointerUp(document);
+    expect(featured.dataset.tilting).toBeUndefined();
+
+    // Touch press sets inward Z-depth physics immediately
+    fireEvent.pointerDown(featured, { clientX: 100, clientY: 160, pointerType: 'touch' });
+    await waitFor(() => {
+      expect(featured.dataset.tilting).toBe('true');
+      expect(featured.dataset.physics).toBe('active');
+    });
+    fireEvent.pointerUp(document);
+    unmount();
+
+    // Reduced motion disables interactive 3D tilting
+    mockMatchMedia(true, true);
+    render(<App />);
+    const staticFeatured = document.querySelector('.featured-case') as HTMLElement;
+    vi.spyOn(staticFeatured, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 400,
+      height: 200,
+      right: 400,
+      bottom: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    fireEvent.pointerMove(staticFeatured, { clientX: 300, clientY: 50, pointerType: 'mouse' });
+    expect(staticFeatured.dataset.tilting).toBeUndefined();
   });
 
   it('applies all 6 themes dynamically via a single theme key', () => {

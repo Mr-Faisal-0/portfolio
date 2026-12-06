@@ -51,6 +51,7 @@ export function LinguaflowArchitecture() {
           pathLength={1}
           markerEnd="url(#lf-arrow)"
         />
+        <line x1="156" y1="163" x2="184" y2="163" className="arch-flow-stream" />
 
         {/* Node 2: VAD & Language Router */}
         <g>
@@ -70,12 +71,14 @@ export function LinguaflowArchitecture() {
           pathLength={1}
           markerEnd="url(#lf-arrow)"
         />
+        <path d="M 338 136 L 370 98" className="arch-flow-stream" />
         <path
           d="M 338 190 L 372 232"
           className="arch-line arch-line--animated"
           pathLength={1}
           markerEnd="url(#lf-arrow)"
         />
+        <path d="M 338 190 L 370 230" className="arch-flow-stream" />
 
         {/* Branch A: Local AI Workers / ONNX Runtime */}
         <g>
@@ -104,12 +107,14 @@ export function LinguaflowArchitecture() {
           pathLength={1}
           markerEnd="url(#lf-arrow)"
         />
+        <path d="M 562 96 L 592 138" className="arch-flow-stream" />
         <path
           d="M 562 232 L 594 188"
           className="arch-line arch-line--animated"
           pathLength={1}
           markerEnd="url(#lf-arrow)"
         />
+        <path d="M 562 232 L 592 190" className="arch-flow-stream" />
 
         {/* Node 4: Subtitle Studio & Export */}
         <g>
