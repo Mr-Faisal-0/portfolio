@@ -10,7 +10,7 @@ export function SkillZenArchitecture() {
         className="arch-svg"
         viewBox="0 0 820 330"
         role="img"
-        aria-label="Explanatory architecture diagram for SkillZen AI: Student Profile enters Eligibility Gate, branches into TF-IDF Cosine Similarity and Traditional Weighted Scoring (40% Tech Skills, 30% CGPA, 20% Languages, 10% Non-Tech), combines 50/50 in Hybrid Ranker, and outputs Internship Recommendations and Skill Gap Analysis."
+        aria-label="Explanatory architecture diagram for SkillZen AI v2.0: Student Profile enters Eligibility Gate, branches into TF-IDF Cosine Similarity (35%) and Traditional Weighted Scoring (65% — 40% Tech Skills, 30% CGPA, 20% Languages, 10% Non-Tech), combines in Hybrid Ranker, and outputs Internship Recommendations and Skill Gap Analysis."
       >
         <defs>
           <marker
@@ -82,16 +82,16 @@ export function SkillZenArchitecture() {
         {/* Branch A: TF-IDF + Cosine Similarity */}
         <g>
           <rect x="372" y="48" width="186" height="96" rx="3" className="arch-box arch-box--accent" />
-          <text x="384" y="70" className="arch-mono-step">03A / SEMANTIC (50%)</text>
+          <text x="384" y="70" className="arch-mono-step">03A / SEMANTIC (35%)</text>
           <text x="384" y="92" className="arch-title">TF-IDF &amp; Cosine Sim</text>
           <text x="384" y="112" className="arch-sub">TfidfVectorizer (sklearn)</text>
-          <text x="384" y="128" className="arch-sub">cosine_similarity &times; 0.50</text>
+          <text x="384" y="128" className="arch-sub">cosine_similarity &times; 0.35</text>
         </g>
 
         {/* Branch B: Traditional Weighted Scoring */}
         <g>
           <rect x="372" y="178" width="186" height="120" rx="3" className="arch-box" />
-          <text x="384" y="200" className="arch-mono-step">03B / WEIGHTED (50%)</text>
+          <text x="384" y="200" className="arch-mono-step">03B / WEIGHTED (65%)</text>
           <text x="384" y="222" className="arch-title">Component Rubric</text>
           <text x="384" y="242" className="arch-sub">Tech Overlap: 40%</text>
           <text x="384" y="258" className="arch-sub">Normalized CGPA: 30%</text>

@@ -16,13 +16,13 @@ interface SchematicSpec {
 
 const THREE_STAGE_SCHEMATICS: Record<Exclude<ProjectArchitectureKind, 'control-plane'>, SchematicSpec> = {
   recommendation: {
-    header: 'CONCEPTUAL ML PIPELINE // SKILLZEN AI',
+    header: 'CONCEPTUAL ML PIPELINE // SKILLZEN AI v2.0',
     ariaSummary: (title) =>
-      `Conceptual ML pipeline diagram for ${title}: Student Profile CGPA/SGPA eligibility gate into 50% TF-IDF Cosine Similarity and 40/30/20/10% Weighted Rubric to 5 VTU Company Matches and Skill Gaps.`,
+      `Conceptual ML pipeline diagram for ${title}: Student Profile CGPA/SGPA eligibility gate into 35% TF-IDF Cosine Similarity and 65% Traditional Weighted Rubric across 14 Multi-Domain Companies and 15 Learning Paths.`,
     stages: [
-      { kicker: 'ELIGIBILITY', title: 'CGPA & SGPA', sub: 'Synonym Normalize' },
-      { kicker: 'HYBRID SCORE', title: '50% TF-IDF', sub: '40/30/20/10% Rubric', variant: 'accent' },
-      { kicker: 'OUTPUT', title: 'VTU Matches', sub: 'Skill Gap Actions', variant: 'anchor' },
+      { kicker: 'ELIGIBILITY', title: 'CGPA & Profiles', sub: 'PDF Resume · Alias Map' },
+      { kicker: 'HYBRID SCORE', title: '35% TF-IDF', sub: '65% Weighted Rubric', variant: 'accent' },
+      { kicker: 'OUTPUT', title: '14 Co. Matches', sub: '15 Paths · What-If Sim', variant: 'anchor' },
     ],
     footer: 'Explanatory diagram · Verified against app/ai_engine.py & ai_engine_advanced.py',
   },

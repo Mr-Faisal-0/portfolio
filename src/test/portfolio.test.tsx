@@ -33,7 +33,7 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders identity, single H1, 10 repositories, 6 live demos, ZIP, hidden Experience, and Resume links', () => {
+  it('renders identity, single H1, 10 repositories, 7 live demos, ZIP, hidden Experience, and Resume links', () => {
     const { container } = render(<App />);
 
     // Single H1 invariant
@@ -99,7 +99,7 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
       'https://github.com/Mr-Faisal-0/StockForge',
       'https://github.com/Mr-Faisal-0/RouteWise',
       'https://github.com/Mr-Faisal-0/LibriCore',
-      'https://github.com/Mr-Faisal-0/skillzen-ai',
+      'https://github.com/Mr-Faisal-0/skillzen-ai-v2',
       'https://github.com/Mr-Faisal-0/ObsidianSentinel-',
       'https://github.com/Mr-Faisal-0/SovereignMesh',
       'https://github.com/Mr-Faisal-0/Aegisquant',
@@ -112,7 +112,7 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
       expect(repoLinks[idx]).toHaveAttribute('rel', 'noopener noreferrer');
     });
 
-    // Verified GitHub Pages live demos (LINGUAFLOW + PennyPilot + ProcessX + StockForge + RouteWise + LibriCore)
+    // Verified GitHub Pages live demos (LINGUAFLOW + PennyPilot + ProcessX + StockForge + RouteWise + LibriCore + SkillZen AI v2.0)
     const expectedDemos = [
       [/Live demo of LINGUAFLOW/i, 'https://mr-faisal-0.github.io/Linguaflow/'],
       [/Live demo of PennyPilot/i, 'https://mr-faisal-0.github.io/PennyPilot/'],
@@ -120,6 +120,7 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
       [/Live demo of StockForge/i, 'https://mr-faisal-0.github.io/StockForge/'],
       [/Live demo of RouteWise/i, 'https://mr-faisal-0.github.io/RouteWise/'],
       [/Live demo of LibriCore/i, 'https://mr-faisal-0.github.io/LibriCore/'],
+      [/Live demo of SkillZen AI v2\.0/i, 'https://mr-faisal-0.github.io/skillzen-ai-v2/'],
     ] as const;
     expectedDemos.forEach(([namePattern, url]) => {
       const link = screen.getByRole('link', { name: namePattern });
