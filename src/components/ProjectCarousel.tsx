@@ -139,7 +139,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
           >
             <ProjectCard
               project={project}
-              indexLabel={`0${idx + 2}`}
+              indexLabel={String(idx + 2).padStart(2, '0')}
             />
             <CaseStudyDrawer
               project={project}

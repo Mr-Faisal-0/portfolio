@@ -12,7 +12,12 @@ export type ProjectArchitectureKind =
   | 'translation-studio'
   | 'security-pipeline'
   | 'control-plane'
-  | 'risk-terminal';
+  | 'risk-terminal'
+  | 'finance-dsa'
+  | 'os-simulator'
+  | 'inventory-dbms'
+  | 'route-optimizer'
+  | 'library-oop';
 
 export interface Project {
   id: string;

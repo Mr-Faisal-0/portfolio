@@ -81,9 +81,9 @@ export const portfolio: PortfolioData = {
     work: {
       index: '01',
       label: 'Selected Work',
-      heading: 'Five engineered systems, audited against source.',
+      heading: 'Ten engineered systems, audited against source.',
       blurb:
-        'Each case study distinguishes implemented functionality from scaffolded roadmaps and cites its exact GitHub repository.',
+        'Each case study distinguishes implemented functionality from scaffolded roadmaps or browser simulations and cites its exact GitHub repository.',
     },
     credentials: {
       index: '02',
@@ -209,13 +209,359 @@ export const portfolio: PortfolioData = {
       screenshot: null,
     },
     {
+      id: 'pennypilot',
+      title: 'PennyPilot',
+      tagline: 'Personal Finance Intelligence with Custom DSA & Naive Bayes',
+      role: 'Sole Developer — Flask API, MySQL Schema, Custom DSA Suite & ML Classifier',
+      status: 'Full-Stack + ML & DSA · Pages Live',
+      featured: false,
+      order: 2,
+      architectureType: 'finance-dsa',
+      summary:
+        'Full-stack Rupee expense and budget intelligence system built on Flask and MySQL 8/SQLite, powered by custom from-scratch data structures (FNV-1a HashMap, Binary MaxHeap, Undo Stack, FIFO Alert Queue, Merge Sort, Binary Search) and a Multinomial Naive Bayes categorizer achieving 93.55% test accuracy.',
+      problem:
+        'Personal expense trackers rarely pair relational accounting integrity and automated threshold alerting with transparent algorithmic speedups or offline-trainable ML categorization.',
+      approach:
+        'Built a modular Flask REST backend and SQLite/MySQL persistence layer backed by hand-rolled data structures, a bigram-aware Multinomial Naive Bayes model, and a dual-mode Chart.js frontend deployable to static GitHub Pages.',
+      engineering: [
+        'Implements custom TransactionArray, 32-bit FNV-1a HashMap (auto-rehash above 0.75 load), bounded LIFO UndoStack (k <= 50), singly-linked FIFO NotificationQueue, and Floyd bottom-up Binary MaxHeap without Python heapq.',
+        'Pairs iterative bottom-up Merge Sort (Theta(n log n)) with lower-bound Binary Search (O(log n)), benchmarked via scripts/benchmark_dsa.py at 38.62x speedup over Linear Search at N=1,000 and 314.20x at N=10,000.',
+        'Trains a Multinomial Naive Bayes classifier (unigrams + bigrams, 968-token vocabulary across 11 classes) in pennypilot/ml/categorizer.py, reaching 93.55% accuracy and 0.936 macro-F1 on 62 held-out samples.',
+        'Secures accounts via PBKDF2-SHA256 salted hashing and signed Bearer tokens across 5 foreign-keyed tables (users, categories, transactions, budgets, notifications) plus sanitized CSV export.',
+      ],
+      implementation: [
+        '15 REST endpoints covering authentication, Binary Search/Merge Sort filtering, LIFO undo reversal, HashMap monthly aggregations, MaxHeap top-K category rankings, FIFO budget alerts (>=80% warning, >=100% critical), and live DSA benchmarks.',
+        '15 pytest test functions across 8 test modules (tests/test_dsa.py, API auth/transactions/budgets, ML categorizer, frontend JS, Pages bundle sync, and live MySQL 8.0 CI in .github/workflows/ci.yml).',
+        'Standalone GitHub Pages interactive engine (docs/js/api.js + dsa.js) mirroring the exact HashMap, MaxHeap, Merge Sort, Binary Search, and Naive Bayes inference client-side using Chart.js 4 and localStorage.',
+      ],
+      decisions: [
+        'Supported dual MySQL 8+ and embedded SQLite backends cleanly while verifying schema and queries against real MySQL 8.0 containers in GitHub Actions.',
+        'Chose iterative bottom-up Merge Sort over recursive splits to guarantee stability across sort keys without hitting Python recursion limits.',
+        'Bundled exported JSON classifier weights (docs/data/categorizer_model.json) so the GitHub Pages demo categorizes descriptions offline in O(T) token time.',
+      ],
+      outcome: [
+        'Delivered a passing CI suite spanning custom DSA invariants, ML accuracy regression tests, MySQL integration, and GitHub Pages sync verification.',
+        'Deployed the interactive dual-mode financial dashboard and DSA/ML benchmark playground live to GitHub Pages.',
+      ],
+      scopeNote:
+        'Deployment boundary: GitHub Actions tests the Flask + MySQL 8.0 API and SQLite mode end-to-end; the live GitHub Pages deployment serves the client-side browser engine (docs/js/api.js + dsa.js + Chart.js) backed by localStorage and exported model weights without a hosted Flask process.',
+      metrics: [
+        {
+          label: 'ML Categorizer',
+          value: '93.55% Test Acc',
+          evidence: 'pennypilot/ml/model.json (macro-F1: 0.936 across 11 classes)',
+        },
+        {
+          label: 'Binary Search Gain',
+          value: '314.20x (N=10k)',
+          evidence: 'COMPLEXITY_ANALYSIS.md & scripts/benchmark_dsa.py',
+        },
+        {
+          label: 'CI Test Coverage',
+          value: '15 Pytest Suites',
+          evidence: 'tests/test_*.py & .github/workflows/ci.yml (MySQL 8.0 + SQLite)',
+        },
+      ],
+      stack: [
+        'Python',
+        'Flask',
+        'MySQL',
+        'SQLite',
+        'Naive Bayes',
+        'DSA',
+        'JavaScript',
+        'Chart.js',
+        'Pytest',
+        'GitHub Pages',
+      ],
+      repoUrl: 'https://github.com/Mr-Faisal-0/PennyPilot',
+      demoUrl: 'https://mr-faisal-0.github.io/PennyPilot/',
+      screenshot: null,
+    },
+    {
+      id: 'processx',
+      title: 'ProcessX',
+      tagline: 'Rust OS Process Scheduling, Paging & Deadlock Simulator',
+      role: 'Sole Developer — Rust Engine, Concurrency Primitives & React Visualizer',
+      status: 'Rust Tested · React Visualizer Live',
+      featured: false,
+      order: 3,
+      architectureType: 'os-simulator',
+      summary:
+        'Educational operating-system kernel simulator written in Rust featuring a 5-state PCB state machine, FCFS/SJF/Round Robin Gantt scheduling, paged virtual memory translation, First/Best/Worst-Fit comparison, multithreaded Mutex/Condvar sync, and RAG/Banker’s deadlock detection, paired with a React + Vite dashboard.',
+      problem:
+        'Operating-systems courses typically teach scheduling, paging, and deadlock avoidance in isolation without showing how state transitions, memory fragmentation, and mutex ordering interact inside one system.',
+      approach:
+        'Engineered a dependency-light Rust library and CLI (serde/serde_json serialization, ASCII Gantt & frame-map UI) alongside an interactive React + Vite browser dashboard executing matched scheduling, memory, and deadlock simulations.',
+      engineering: [
+        'Enforces valid transitions across a 5-state Process Control Block (NEW, READY, RUNNING, WAITING, TERMINATED) with preemption and audit trails in src/process.rs.',
+        'Implements FCFS, SJF, and preemptive Round Robin schedulers (src/scheduler.rs) recording IDLE gaps, waiting/turnaround/response times, CPU utilization %, and context-switch counts.',
+        'Simulates fixed-frame virtual paging with per-process PageTable address translation (PagingMemoryManager) alongside a contiguous ContiguousAllocator benchmarking First-Fit, Best-Fit, and Worst-Fit coalescing (src/memory.rs).',
+        'Spawns real std::thread workers coordinated by Arc<(Mutex<SharedPool>, Condvar)> and mpsc streams, plus Wait-For RAG cycle detection (detect_wait_for_cycle) and Banker’s Algorithm safety validation (src/concurrency.rs).',
+      ],
+      implementation: [
+        'Interactive terminal CLI supporting demo, schedule, workload JSON loading (examples/workload.json), memory, deadlock, sync, and structured JSON report exports.',
+        '7 Rust integration tests (tests/integration_tests.rs) verifying PCB lifecycle rules, FCFS/RR/SJF scheduler metrics, paging translation faults, fit-strategy fragmentation differences, and deadlock/Banker checks.',
+        'React 19 + Vite dashboard (dashboard/src/simEngine.js) compiled to docs/ and live on GitHub Pages with interactive Gantt timelines and workload editing.',
+      ],
+      decisions: [
+        'Used explicit state-transition validation and typed MemoryError variants so invalid PCB transitions or page faults fail deterministically.',
+        'Kept Rust dependencies minimal (only serde and serde_json) so std::thread, Mutex, Condvar, and Wait-For cycle logic remain transparent.',
+        'Separated the browser visualization model (simEngine.js) into docs/ so GitHub Pages delivers instant zero-backend OS experimentation.',
+      ],
+      outcome: [
+        'Built and verified the Rust simulator core and 7 integration specs across scheduling, memory allocation, multithreading, and deadlock avoidance.',
+        'Published the interactive React + Vite OS & Gantt visualizer cleanly on GitHub Pages.',
+      ],
+      scopeNote:
+        'Verification boundary: ProcessX is an educational simulator rather than a host OS kernel. Multithreaded Mutex/Condvar worker runs execute in the compiled Rust binary (cargo test / cargo run), while the GitHub Pages React dashboard runs a client-side JavaScript simulation engine (dashboard/src/simEngine.js).',
+      metrics: [
+        {
+          label: 'CPU Schedulers',
+          value: 'FCFS · SJF · RR',
+          evidence: 'src/scheduler.rs & tests/integration_tests.rs',
+        },
+        {
+          label: 'Memory Engine',
+          value: 'Paging + 3 Fit Algos',
+          evidence: 'src/memory.rs (First / Best / Worst Fit)',
+        },
+        {
+          label: 'Rust Test Suite',
+          value: '7 Cargo Specs',
+          evidence: 'tests/integration_tests.rs (Lifecycle to Banker)',
+        },
+      ],
+      stack: [
+        'Rust',
+        'Serde JSON',
+        'Multithreading',
+        'OS Scheduling',
+        'Virtual Paging',
+        'Banker’s Algorithm',
+        'React',
+        'Vite',
+        'GitHub Pages',
+      ],
+      repoUrl: 'https://github.com/Mr-Faisal-0/ProcessX',
+      demoUrl: 'https://mr-faisal-0.github.io/ProcessX/',
+      screenshot: null,
+    },
+    {
+      id: 'stockforge',
+      title: 'StockForge',
+      tagline: 'C++17 & MySQL InnoDB ACID Retail Inventory DBMS',
+      role: 'Sole Developer — C++17 Core, 3NF MySQL Schema, GoogleTest & Sandbox',
+      status: 'C++17 + GoogleTest · Sandbox Live',
+      featured: false,
+      order: 4,
+      architectureType: 'inventory-dbms',
+      summary:
+        'C++17 inventory and relational DBMS powered by MySQL Connector/C++ X DevAPI, featuring a 9-table 3NF InnoDB schema, M:N supplier sourcing, full-text indexed search, RAII TransactionGuard row locking via SELECT ... FOR UPDATE, automated backup/restore scripts, and an interactive GitHub Pages ACID sandbox.',
+      problem:
+        'Concurrent retail checkouts and multi-vendor restocks corrupt stock balances or create orphaned receipts unless row locks, foreign keys, and rollback boundaries are strictly enforced at the database transaction layer.',
+      approach:
+        'Engineered a C++17 repository architecture over MySQL X DevAPI with RAII transaction guards, ascending product_id row locking, 30-day sales velocity reorder analysis, and OpenSSL-backed SHA-256 credentials.',
+      engineering: [
+        'Designs a 9-table 3NF InnoDB schema (sql/schema.sql: users, categories, products, suppliers, product_suppliers M:N junction, purchases, purchase_items, sales, sale_items) plus 3 views (v_low_stock_products, v_product_supplier_catalog, v_daily_sales_summary).',
+        'Enforces atomic multi-item checkout and sale voiding in TransactionService (src/repositories.cpp) using RAII TransactionGuard and ascending product_id ORDER BY SELECT ... FOR UPDATE row locks to prevent deadlocks and negative stock.',
+        'Computes 30-day sales velocity reorder targets alongside FULLTEXT (name, description) and B-tree indexes over stock thresholds and sale dates.',
+        'Secures CLI/console roles with OpenSSL SHA-256 verification (src/crypto.cpp), validates dynamic SQL identifiers, and ships backup_db.sh / restore_db.sh snapshot scripts.',
+      ],
+      implementation: [
+        'CMake 3.20+ build compiling stockforge_core static library and scriptable CLI supporting interactive menus, sales, purchases, reorder advisor, demo-acid demonstrations, and CSV exports.',
+        '15 GoogleTest cases across tests/test_unit.cpp (8 unit specs: SHA-256 vectors, CLI/port validation, SQL splitter, identifier guards, reorder math) and tests/test_integration_mysql.cpp (7 live MySQL integration specs verifying ACID rollback on insufficient stock).',
+        'Interactive GitHub Pages sandbox (docs/app.js) demonstrating the normalized 9-table schema, checkout workflows, and rollback scenarios live in the browser.',
+      ],
+      decisions: [
+        'Locked basket SKUs in deterministic ascending product_id order before decrementing stock so concurrent transactions cannot deadlock.',
+        'Used RAII TransactionGuard destructors so any validation exception triggers automatic InnoDB ROLLBACK with zero partial stock mutation.',
+        'Added ON DELETE RESTRICT on product categories while maintaining soft-archive flags to preserve historical sale ledger integrity.',
+      ],
+      outcome: [
+        'Verified 15 GoogleTest unit and MySQL integration tests alongside normalized SQL seed/query tooling and InnoDB backup scripts.',
+        'Published an interactive GitHub Pages DBMS sandbox illustrating live ACID commits, insufficient-stock rollbacks, and reorder calculations.',
+      ],
+      scopeNote:
+        'Deployment boundary: The native C++17 binary integrates with a local MySQL 8+/9+ X Plugin instance (port 33060); the live GitHub Pages site (docs/) runs an interactive browser-side sandbox simulating the 9-table schema and TransactionGuard flows without a live MySQL connection.',
+      metrics: [
+        {
+          label: '3NF InnoDB Schema',
+          value: '9 Tables · 3 Views',
+          evidence: 'sql/schema.sql (FK, B-Tree & FULLTEXT indexes)',
+        },
+        {
+          label: 'Concurrency Safety',
+          value: 'RAII + FOR UPDATE',
+          evidence: 'include/stockforge/database.hpp & repositories.cpp',
+        },
+        {
+          label: 'GoogleTest Suite',
+          value: '15 Specs (8+7)',
+          evidence: 'tests/test_unit.cpp & test_integration_mysql.cpp',
+        },
+      ],
+      stack: [
+        'C++17',
+        'MySQL',
+        'InnoDB',
+        'X DevAPI',
+        'OpenSSL',
+        'CMake',
+        'GoogleTest',
+        'SQL',
+        'GitHub Pages',
+      ],
+      repoUrl: 'https://github.com/Mr-Faisal-0/StockForge',
+      demoUrl: 'https://mr-faisal-0.github.io/StockForge/',
+      screenshot: null,
+    },
+    {
+      id: 'routewise',
+      title: 'RouteWise',
+      tagline: 'Dependency-Free C11 Graph Routing & Multi-Stop Tour Engine',
+      role: 'Sole Developer — C11 Algorithms, ASan/Bench Harness & Web Parity Studio',
+      status: 'C11 ASan + Web Parity CI · Live',
+      featured: false,
+      order: 5,
+      architectureType: 'route-optimizer',
+      summary:
+        'Zero-dependency strict C11 graph routing and multi-stop TSP optimization engine implementing BFS, iterative DFS, indexed-heap Dijkstra, Bellman-Ford, Greedy Nearest-Neighbor, 2-Opt, and exact Held-Karp bitmask DP, verified under ASan/UBSan and mirrored in a parity-tested interactive GitHub Pages SVG studio.',
+      problem:
+        'Delivery dispatch networks require switching cleanly between hop minimization, shortest weighted roads, negative rebate edges, disconnected-zone detection, and multi-stop tour optimization without heavy third-party graph runtimes.',
+      approach:
+        'Built a modular strict-C11 library (Makefile + CMake) backed by custom queues and an indexed binary min-heap, benchmarked across sparse, grid, and dense topologies up to 5,000 vertices, and paired with a parity-verified browser SVG studio.',
+      engineering: [
+        'Implements custom dynamic arrays, circular FIFO queues, and an indexed binary min-heap (RwMinHeap with pos[v] index tracking for true O(log V) decrease-key) in src/ds.c.',
+        'Solves single-source/point-to-point routing via BFS (O(V+E)), iterative heap-safe DFS, Dijkstra (O((V+E)log V)), and Bellman-Ford (O(V*E) with early termination and negative-cycle detection) in src/algorithms.c.',
+        'Precomputes compressed K x K shortest-path matrices between stops and solves multi-stop delivery circuits via Greedy NN, Greedy + 2-Opt local search, and exact Held-Karp Bitmask DP (O(S^2 * 2^S) for S <= 16) in src/planner.c.',
+        'Exports Graphviz DOT route visualizations and empirical scaling telemetry across Sparse (~3V edges), 2D Street Grids, and Dense topologies in benchmarks/results.csv.',
+      ],
+      implementation: [
+        '15 C11 unit tests across 5 modules (test_ds, test_graph, test_algorithms, test_planner, test_io) executed cleanly via both Make and CTest in .github/workflows/ci.yml.',
+        'Continuous AddressSanitizer + UndefinedBehaviorSanitizer checks (make asan) and strict compiler warnings (-std=c11 -O2 -Wall -Wextra -Werror -Wpedantic).',
+        'Interactive GitHub Pages visualization studio (docs/engine.js + app.js) continuously verified against the compiled C11 binary outputs by tests/verify_web_parity.mjs.',
+      ],
+      decisions: [
+        'Replaced recursive DFS with an explicit stack (RwIntArray) to prevent call-stack overflow on graphs with >= 5,000 vertices.',
+        'Maintained an indexed pos[v] array inside RwMinHeap to perform O(log V) decrease-key updates in-place instead of pushing duplicate stale heap entries.',
+        'Verified C11-to-JavaScript parity in CI via automated Node assertions against ./build/routewise CLI outputs.',
+      ],
+      outcome: [
+        'Achieved green CI across standard builds, CMake/CTest, ASan/UBSan sanitizers, CLI scenarios, and automated C11-to-JS parity checks.',
+        'Shipped an interactive browser visualizer on GitHub Pages for live step-by-step shortest-path and multi-stop tour inspection.',
+      ],
+      scopeNote:
+        'Verification scope: C11 binaries execute locally for benchmarks up to V=5,000; the GitHub Pages studio runs the parity-tested JavaScript engine (docs/engine.js) directly in the browser, with tour/path equivalence verified in CI by tests/verify_web_parity.mjs.',
+      metrics: [
+        {
+          label: 'Graph & TSP Solvers',
+          value: '6 Algorithms (V<=5k)',
+          evidence: 'src/algorithms.c, src/planner.c & benchmarks/results.csv',
+        },
+        {
+          label: 'C11 + Sanitizer CI',
+          value: '15 Tests (ASan/UBSan)',
+          evidence: '.github/workflows/ci.yml & tests/test_*.c',
+        },
+        {
+          label: 'Web Engine Parity',
+          value: 'C11 <-> JS Verified',
+          evidence: 'tests/verify_web_parity.mjs & docs/engine.js',
+        },
+      ],
+      stack: [
+        'C11',
+        'Graphs & DP',
+        'Dijkstra',
+        'Bellman-Ford',
+        'Held-Karp',
+        'ASan / UBSan',
+        'CMake / Make',
+        'JavaScript',
+        'GitHub Pages',
+      ],
+      repoUrl: 'https://github.com/Mr-Faisal-0/RouteWise',
+      demoUrl: 'https://mr-faisal-0.github.io/RouteWise/',
+      screenshot: null,
+    },
+    {
+      id: 'libricore',
+      title: 'LibriCore',
+      tagline: 'Java 21 OOP Library, FIFO Waitlist & JDBC Persistence System',
+      role: 'Sole Developer — Domain OOP Architecture, JDBC DAOs, Swing UI & Simulator',
+      status: 'Java 21 + JUnit 5 CI · Simulator Live',
+      featured: false,
+      order: 6,
+      architectureType: 'library-oop',
+      summary:
+        'Java 21 library management and reservation system modeling role polymorphism (Student, StaffMember, Librarian), four domain interfaces, checked LibraryException hierarchies, transactional MySQL 8.0 / H2 JDBC persistence, FIFO waitlists, fine calculation, a Swing + FlatLaf desktop UI, and a companion GitHub Pages simulator.',
+      problem:
+        'Small institutional libraries tracking checkouts, overdue penalties, and copy reservations in manual registers struggle with un-enforced borrowing caps, fine discrepancies, and waitlist queue-jumping.',
+      approach:
+        'Designed a clean layered OOP architecture in Java 21 separating polymorphic domain models, checked business exceptions, JDBC PreparedStatement DAOs (with zero-config H2 MySQL-mode fallback), and runtime-editable properties.',
+      engineering: [
+        'Models four contracts (LibraryUser, Borrowable, Reservable, Searchable) alongside an abstract User base class extended polymorphically by Student, StaffMember, and Librarian (com/libricore/model/).',
+        'Handles domain edge cases with a 9-class checked exception hierarchy under LibraryException (including BookUnavailableException, BorrowLimitExceededException, ReservationConflictException, InvalidReturnException).',
+        'Executes transactional circulation, FIFO reservation promotion (PENDING -> READY without queue-jumping), and grace-period capped fines across 5 normalized tables (users, books, loans, reservations, fines).',
+        'Persists via PreparedStatement DAOs (BookDao, UserDao, LoanDao, ReservationDao, FineDao) targeting MySQL 8.0 with automatic embedded H2 fallback governed by src/main/resources/libricore.properties.',
+      ],
+      implementation: [
+        'Desktop application built with Java Swing and FlatLaf (BooksPanel, CirculationPanel, DashboardPanel, FinesPanel, MembersPanel, ReservationsPanel, ReportsAndSettingsPanel) packaged as an executable shaded JAR via Maven.',
+        '19 JUnit 5 @Test specs spanning OOP polymorphism, borrow/return flows, FIFO reservation fairness, fine math, catalog search/reporting, Swing UI smoke tests, and live MySQL 8.0 + H2 CI (.github/workflows/ci.yml).',
+        'Companion GitHub Pages browser simulator (docs/js/engine.js + app.js) reproducing polymorphic role limits, loan periods, FIFO waitlists, and fine ledgers client-side.',
+      ],
+      decisions: [
+        'Provided embedded H2 in MySQL compatibility mode alongside mysql-connector-j so local tests and runs work cleanly with or without a running MySQL 8.0 daemon.',
+        'Externalized loan days, borrow limits, daily fine rates, and caps into libricore.properties so librarians can adjust policies at runtime.',
+        'Backed ISBN normalization and transactional copy-count guards in both domain entities and SQL check constraints.',
+      ],
+      outcome: [
+        'Verified all 19 JUnit 5 specs against both embedded H2 and live MySQL 8.0 containers in GitHub Actions plus shaded JAR builds.',
+        'Deployed the interactive client-side library circulation and reservation simulator to GitHub Pages.',
+      ],
+      scopeNote:
+        'Deployment boundary: The full desktop Swing UI and JDBC DAO layer run locally under JDK 21 + Maven (MySQL 8.0 or H2); the live GitHub Pages URL serves a companion client-side browser simulator (docs/js/engine.js) mirroring the Java role policies, FIFO waitlists, and fine rules.',
+      metrics: [
+        {
+          label: 'JUnit 5 CI Suite',
+          value: '19 Specs (H2+MySQL)',
+          evidence: 'src/test/java/com/libricore/* & .github/workflows/ci.yml',
+        },
+        {
+          label: 'OOP Contract Design',
+          value: '4 Interfaces · 8 Errors',
+          evidence: 'src/main/java/com/libricore/model & exception/',
+        },
+        {
+          label: 'Relational Schema',
+          value: '5 MySQL / H2 Tables',
+          evidence: 'sql/schema.sql (users, books, loans, reservations, fines)',
+        },
+      ],
+      stack: [
+        'Java 21',
+        'OOP',
+        'MySQL 8',
+        'JDBC',
+        'H2',
+        'Java Swing',
+        'Maven',
+        'JUnit 5',
+        'GitHub Pages',
+      ],
+      repoUrl: 'https://github.com/Mr-Faisal-0/LibriCore',
+      demoUrl: 'https://mr-faisal-0.github.io/LibriCore/',
+      screenshot: null,
+    },
+    {
       id: 'skillzen-ai',
       title: 'SkillZen AI',
       tagline: 'VTU Internship Recommendation & Skill-Gap Platform',
       role: 'Sole Developer — End-to-End Architecture, ML Scoring & Full-Stack',
       status: 'Implemented · Public Repository',
       featured: false,
-      order: 2,
+      order: 7,
       architectureType: 'recommendation',
       summary:
         'Full-stack Flask and scikit-learn internship matching platform tailored for VTU students, combining CGPA/SGPA eligibility gates, weighted profile scoring, TF-IDF cosine similarity, and prioritized skill-gap feedback.',
@@ -287,7 +633,7 @@ export const portfolio: PortfolioData = {
       role: 'Sole Developer — Detection Engine, API Hardening & React UI',
       status: 'Phases 1–2 Implemented · Phases 3–4 Lab Previews',
       featured: false,
-      order: 3,
+      order: 8,
       architectureType: 'security-pipeline',
       summary:
         'FastAPI and React/TypeScript security operations platform featuring a declarative YAML detection engine mapped to MITRE ATT&CK, sliding-window correlation, strict API hardening, and an interactive telemetry dashboard.',
@@ -358,7 +704,7 @@ export const portfolio: PortfolioData = {
       role: 'Sole Developer — Control Plane Schema, Core API & Topology UI',
       status: 'Phase 1 Core Prototype · Phases 2–7 Scaffolded',
       featured: false,
-      order: 4,
+      order: 9,
       architectureType: 'control-plane',
       summary:
         'Phase 1 prototype of a local-first multi-region control plane built with FastAPI, SQLite WAL, and React, providing a 5-table resilience schema, region registry APIs, and an interactive SVG topology and outage-simulation shell.',
@@ -426,7 +772,7 @@ export const portfolio: PortfolioData = {
       role: 'Sole Developer — ML Scoring, Explainability, RAG Analyst & Full-Stack',
       status: 'Full-Stack Prototype (Synthetic Data) · CI Passing',
       featured: false,
-      order: 5,
+      order: 10,
       architectureType: 'risk-terminal',
       summary:
         'Full-stack institutional risk and anomaly surveillance prototype combining scikit-learn risk scoring, additive Shapley-style logit attribution, PSI/KS feature drift telemetry, and a grounded document research analyst.',
@@ -678,7 +1024,7 @@ export const portfolio: PortfolioData = {
       title: 'Ship',
       summary:
         'Deliver usable software, document implementation decisions and setup steps clearly, and make the codebase maintainable by another engineer.',
-      projectLinkLabel: 'Applied across all five repositories',
+      projectLinkLabel: 'Applied across all ten repositories',
       projectEvidence:
         'Provided reproducible local run instructions, environment templates, CI workflows, and transparent real-vs-simulated disclosures.',
     },

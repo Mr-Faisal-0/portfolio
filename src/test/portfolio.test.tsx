@@ -33,7 +33,7 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders identity, single H1, 5 repositories, LINGUAFLOW demo/ZIP, hidden Experience, and Resume links', () => {
+  it('renders identity, single H1, 10 repositories, 6 live demos, ZIP, hidden Experience, and Resume links', () => {
     const { container } = render(<App />);
 
     // Single H1 invariant
@@ -91,27 +91,42 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     fireEvent(video, new Event('canplay'));
     expect(document.querySelector('.packet-loader')).toBeNull();
 
-    // All 5 exact GitHub repo links present with safe external attributes
+    // All 10 exact GitHub repo links present with safe external attributes
     const expectedUrls = [
       'https://github.com/Mr-Faisal-0/Linguaflow',
+      'https://github.com/Mr-Faisal-0/PennyPilot',
+      'https://github.com/Mr-Faisal-0/ProcessX',
+      'https://github.com/Mr-Faisal-0/StockForge',
+      'https://github.com/Mr-Faisal-0/RouteWise',
+      'https://github.com/Mr-Faisal-0/LibriCore',
       'https://github.com/Mr-Faisal-0/skillzen-ai',
       'https://github.com/Mr-Faisal-0/ObsidianSentinel-',
       'https://github.com/Mr-Faisal-0/SovereignMesh',
       'https://github.com/Mr-Faisal-0/Aegisquant',
     ];
     const repoLinks = screen.getAllByRole('link', { name: /View repository/i });
-    expect(repoLinks).toHaveLength(5);
+    expect(repoLinks).toHaveLength(10);
     expectedUrls.forEach((url, idx) => {
       expect(repoLinks[idx]).toHaveAttribute('href', url);
       expect(repoLinks[idx]).toHaveAttribute('target', '_blank');
       expect(repoLinks[idx]).toHaveAttribute('rel', 'noopener noreferrer');
     });
 
-    // LINGUAFLOW live demo & direct source ZIP download links
-    const demoLink = screen.getByRole('link', { name: /Live demo of LINGUAFLOW/i });
-    expect(demoLink).toHaveAttribute('href', 'https://mr-faisal-0.github.io/Linguaflow/');
-    expect(demoLink).toHaveAttribute('target', '_blank');
-    expect(demoLink).toHaveAttribute('rel', 'noopener noreferrer');
+    // Verified GitHub Pages live demos (LINGUAFLOW + PennyPilot + ProcessX + StockForge + RouteWise + LibriCore)
+    const expectedDemos = [
+      [/Live demo of LINGUAFLOW/i, 'https://mr-faisal-0.github.io/Linguaflow/'],
+      [/Live demo of PennyPilot/i, 'https://mr-faisal-0.github.io/PennyPilot/'],
+      [/Live demo of ProcessX/i, 'https://mr-faisal-0.github.io/ProcessX/'],
+      [/Live demo of StockForge/i, 'https://mr-faisal-0.github.io/StockForge/'],
+      [/Live demo of RouteWise/i, 'https://mr-faisal-0.github.io/RouteWise/'],
+      [/Live demo of LibriCore/i, 'https://mr-faisal-0.github.io/LibriCore/'],
+    ] as const;
+    expectedDemos.forEach(([namePattern, url]) => {
+      const link = screen.getByRole('link', { name: namePattern });
+      expect(link).toHaveAttribute('href', url);
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    });
 
     const zipLink = screen.getByRole('link', { name: /Download ZIP source archive for LINGUAFLOW/i });
     expect(zipLink).toHaveAttribute('href', expect.stringContaining('downloads/Linguaflow-main.zip'));
@@ -210,22 +225,23 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     fireEvent.click(featuredTrigger);
     expect(featuredTrigger).toHaveAttribute('aria-expanded', 'true');
 
-    // Carousel accessibility & navigation (SkillZen AI, Obsidian Sentinel, Sovereign Mesh, Aegisquant)
+    // Carousel accessibility & navigation across all 9 secondary systems
     const carousel = screen.getByRole('region', { name: /Additional engineering projects/i });
     expect(carousel).toHaveAttribute('aria-roledescription', 'carousel');
-    expect(within(carousel).getByText('1 of 4')).toBeInTheDocument();
-    expect(within(carousel).getByRole('heading', { name: 'SkillZen AI' })).toBeInTheDocument();
+    expect(within(carousel).getByText('1 of 9')).toBeInTheDocument();
+    expect(within(carousel).getByRole('heading', { name: 'PennyPilot' })).toBeInTheDocument();
 
     const nextBtn = within(carousel).getByRole('button', { name: /Next project/i });
     fireEvent.click(nextBtn);
-    expect(within(carousel).getByText('2 of 4')).toBeInTheDocument();
+    expect(within(carousel).getByText('2 of 9')).toBeInTheDocument();
 
-    const dot4 = within(carousel).getByRole('button', { name: /Show Aegisquant/i });
-    fireEvent.click(dot4);
-    expect(within(carousel).getByText('4 of 4')).toBeInTheDocument();
+    const dot9 = within(carousel).getByRole('button', { name: /Show Aegisquant/i });
+    fireEvent.click(dot9);
+    expect(within(carousel).getByText('9 of 9')).toBeInTheDocument();
+    expect(within(carousel).getByText('10')).toBeInTheDocument();
 
-    fireEvent.keyDown(dot4, { key: 'ArrowLeft' });
-    expect(within(carousel).getByText('3 of 4')).toBeInTheDocument();
+    fireEvent.keyDown(dot9, { key: 'ArrowLeft' });
+    expect(within(carousel).getByText('8 of 9')).toBeInTheDocument();
   });
 
   it('filters Credentials accurately, verifies genuine certificates, and operates lightbox', () => {
