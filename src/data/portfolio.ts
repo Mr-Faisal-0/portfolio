@@ -61,8 +61,7 @@ export const portfolio: PortfolioData = {
     emphasis: 'people can rely on.',
     supportingCopy:
       'Exploring the intersection of machine learning, thoughtful engineering, and useful software. Building practical systems from ideas, data, and code.',
-    figureCaption:
-      'Fig. 01 — Conceptual flow: raw signals → feature extraction & structured logic → reliable software outcome.',
+    figureCaption: null,
   },
 
   sections: {

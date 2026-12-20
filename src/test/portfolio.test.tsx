@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import {
@@ -33,7 +33,7 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders identity, single H1, 10 repositories, 7 live demos, ZIP, hidden Experience, and Resume links', () => {
+  it('renders identity, single H1, 10 repositories, 7 live demos, ZIP, hidden Experience, and Resume links', async () => {
     const { container } = render(<App />);
 
     // Single H1 invariant
@@ -67,23 +67,39 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     }
     expect(skills.querySelectorAll('progress, [role="progressbar"]')).toHaveLength(0);
 
-    // Hero 10s looping video with default-unmuted audio toggle and packet-filling-page buffer
+    // Hero figure caption ("Fig. 01 ...") removed below video window
+    expect(screen.queryByText(/Fig\.\s*01/i)).toBeNull();
+    expect(document.querySelector('.hero__figure figcaption')).toBeNull();
+
+    // Hero 10s looping video: muted by default, plays audio ONLY on cursor hover or mobile long press
+    const videoShell = document.querySelector('.hero-video-shell') as HTMLElement;
     const video = document.querySelector('.hero-video') as HTMLVideoElement;
+    expect(videoShell).toBeInTheDocument();
     expect(video).toBeInTheDocument();
     expect(video).toHaveAttribute('src', expect.stringContaining('media/hero-pipeline.mp4'));
     expect(video.loop).toBe(true);
-    expect(video.muted).toBe(false);
-
-    const muteBtn = screen.getByRole('button', { name: /Mute video audio/i });
-    expect(muteBtn).toHaveAttribute('aria-pressed', 'false');
-    fireEvent.click(muteBtn);
     expect(video.muted).toBe(true);
-    expect(screen.getByRole('button', { name: /Unmute video audio/i })).toHaveAttribute(
+
+    const audioBtn = screen.getByRole('button', { name: /Hover over video to play audio/i });
+    expect(audioBtn).toHaveAttribute('aria-pressed', 'false');
+
+    // Cursor enters video -> audio unmutes; cursor leaves -> mutes immediately
+    await act(async () => {
+      fireEvent.pointerEnter(videoShell, { pointerType: 'mouse' });
+      await Promise.resolve();
+    });
+    expect(video.muted).toBe(false);
+    expect(screen.getByRole('button', { name: /Mute video audio/i })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    fireEvent.click(screen.getByRole('button', { name: /Unmute video audio/i }));
-    expect(video.muted).toBe(false);
+
+    fireEvent.pointerLeave(videoShell, { pointerType: 'mouse' });
+    expect(video.muted).toBe(true);
+    expect(screen.getByRole('button', { name: /Hover over video to play audio/i })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
 
     fireEvent(video, new Event('waiting'));
     expect(document.querySelector('.packet-loader')).toBeInTheDocument();
@@ -475,6 +491,82 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
       expect(loader?.querySelectorAll('.packet-page__fill')).toHaveLength(3);
     } finally {
       window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('enforces cursor-only hover audio (including blocked autoplay fallback) and mobile long-press audio', async () => {
+    vi.useFakeTimers();
+    try {
+      mockMatchMedia(false, false);
+      render(<App />);
+
+      const shell = document.querySelector('.hero-video-shell') as HTMLElement;
+      const video = document.querySelector('.hero-video') as HTMLVideoElement;
+      expect(video.muted).toBe(true);
+
+      // Touch pointerEnter or brief touch tap must NOT play audio
+      fireEvent.pointerEnter(shell, { pointerType: 'touch' });
+      expect(video.muted).toBe(true);
+
+      fireEvent.pointerDown(shell, { pointerType: 'touch', clientX: 100, clientY: 100, pointerId: 1 });
+      act(() => {
+        vi.advanceTimersByTime(150);
+      });
+      fireEvent.pointerUp(shell, { pointerType: 'touch', pointerId: 1 });
+      expect(video.muted).toBe(true);
+
+      // Touch scroll drag (> 12px) cancels long press and stays muted
+      fireEvent.pointerDown(shell, { pointerType: 'touch', clientX: 100, clientY: 100, pointerId: 2 });
+      fireEvent.pointerMove(shell, { pointerType: 'touch', clientX: 100, clientY: 130, pointerId: 2 });
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      expect(video.muted).toBe(true);
+      fireEvent.pointerUp(shell, { pointerType: 'touch', pointerId: 2 });
+
+      // True mobile long press (>= 380ms) plays audio while held, then mutes immediately on release
+      fireEvent.pointerDown(shell, { pointerType: 'touch', clientX: 120, clientY: 120, pointerId: 3 });
+      await act(async () => {
+        vi.advanceTimersByTime(400);
+        await Promise.resolve();
+      });
+      expect(video.muted).toBe(false);
+      expect(shell).toHaveClass('is-audio-active');
+
+      fireEvent.pointerUp(shell, { pointerType: 'touch', pointerId: 3 });
+      expect(video.muted).toBe(true);
+      expect(shell).not.toHaveClass('is-audio-active');
+
+      // Advance past synthetic mouse guard so desktop hover tests cleanly
+      act(() => {
+        vi.advanceTimersByTime(800);
+      });
+
+      // Desktop hover when browser blocks unmuted autoplay before first gesture
+      const playSpy = vi
+        .spyOn(video, 'play')
+        .mockRejectedValueOnce(new DOMException('Autoplay blocked', 'NotAllowedError'))
+        .mockResolvedValue(undefined);
+
+      await act(async () => {
+        fireEvent.pointerEnter(shell, { pointerType: 'mouse' });
+        await Promise.resolve();
+      });
+      expect(video.muted).toBe(true);
+      expect(screen.getByText('Click for audio')).toBeInTheDocument();
+
+      // Clicking while hovering unlocks audio; leaving mutes again
+      await act(async () => {
+        fireEvent.pointerDown(shell, { pointerType: 'mouse' });
+        await Promise.resolve();
+      });
+      expect(video.muted).toBe(false);
+      expect(playSpy).toHaveBeenCalled();
+
+      fireEvent.pointerLeave(shell, { pointerType: 'mouse' });
+      expect(video.muted).toBe(true);
+    } finally {
+      vi.useRealTimers();
     }
   });
 });

@@ -78,7 +78,9 @@ export function Hero() {
           >
             <PipelineVideo />
           </div>
-          <figcaption className="caption">{hero.figureCaption}</figcaption>
+          {hero.figureCaption ? (
+            <figcaption className="caption">{hero.figureCaption}</figcaption>
+          ) : null}
         </figure>
       </div>
     </section>

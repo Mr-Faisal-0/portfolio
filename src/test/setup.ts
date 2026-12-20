@@ -24,3 +24,19 @@ if (typeof HTMLMediaElement !== 'undefined') {
     value: () => Promise.resolve(),
   });
 }
+
+if (typeof window !== 'undefined' && typeof window.PointerEvent === 'undefined') {
+  class MockPointerEvent extends MouseEvent {
+    pointerId: number;
+    pointerType: string;
+    isPrimary: boolean;
+
+    constructor(type: string, params: PointerEventInit = {}) {
+      super(type, params);
+      this.pointerId = params.pointerId ?? 0;
+      this.pointerType = params.pointerType ?? '';
+      this.isPrimary = params.isPrimary ?? true;
+    }
+  }
+  window.PointerEvent = MockPointerEvent as unknown as typeof PointerEvent;
+}

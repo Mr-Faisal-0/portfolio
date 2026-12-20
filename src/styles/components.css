@@ -442,6 +442,15 @@
   border-radius: calc(var(--radius-md) - 2px);
   background-color: color-mix(in srgb, var(--color-canvas) 75%, transparent);
   border: 1px solid color-mix(in srgb, #ffffff 35%, var(--border-subtle));
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: border-color var(--duration-ui) var(--ease-editorial);
+}
+
+.hero-video-shell.is-audio-active {
+  border-color: color-mix(in srgb, var(--color-accent) 65%, var(--border-strong));
 }
 
 .hero-video {
@@ -449,6 +458,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .hero-video__buffer {
@@ -605,10 +617,15 @@
     transform var(--duration-ui) var(--ease-editorial);
 }
 
-.hero-video__audio-btn:hover {
+.hero-video__audio-btn:hover,
+.hero-video__audio-btn.is-active {
   background-color: color-mix(in srgb, var(--color-canvas) 82%, transparent);
   border-color: var(--text-primary);
   transform: translateY(-1px);
+}
+
+.hero-video__audio-btn.is-active {
+  border-color: var(--color-accent);
 }
 
 /* Hero Pipeline SVG */

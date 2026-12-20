@@ -161,7 +161,7 @@ export interface PortfolioData {
     headline: string;
     emphasis: string;
     supportingCopy: string;
-    figureCaption: string;
+    figureCaption: string | null;
   };
   sections: {
     welcome: boolean;
