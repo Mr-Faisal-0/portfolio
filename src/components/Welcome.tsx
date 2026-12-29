@@ -2,12 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { portfolio } from '../data/portfolio';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
-/**
- * Full-viewport editorial welcome layer.
- * Transitions reversibly on scroll via CSS `transform` & `opacity` only,
- * disables interactive focus (`inert` + `aria-hidden`) strictly when
- * scrolled completely off-screen, and renders statically under reduced motion.
- */
+/** Full-viewport editorial welcome layer with reversible scroll exit and off-screen inert guard. */
 export function Welcome() {
   const { welcome, sections } = portfolio;
   const reducedMotion = useReducedMotion();
@@ -16,42 +11,35 @@ export function Welcome() {
   const [offScreen, setOffScreen] = useState(false);
 
   useEffect(() => {
-    if (!sections.welcome) return;
     const section = sectionRef.current;
     const stage = stageRef.current;
-    if (!section || !stage) return;
-
+    if (!sections.welcome || !section || !stage) return;
     if (reducedMotion) {
       stage.style.setProperty('--welcome-progress', '0');
       return;
     }
 
+    const nativeViewTimeline = typeof CSS !== 'undefined' && Boolean(CSS.supports?.('animation-timeline', 'view()'));
     let rafId: number | null = null;
 
     const update = () => {
       rafId = null;
       const rect = section.getBoundingClientRect();
-      const height = Math.max(rect.height, 1);
-      const scrolledPast = Math.max(0, -rect.top);
-      const progress = Math.min(1, scrolledPast / (height * 0.85));
-
-      stage.style.setProperty('--welcome-progress', progress.toFixed(4));
-
-      // Apply inert/aria-hidden strictly after confirming real laid-out height is scrolled completely past viewport.
-      const isNowOffScreen = rect.height > 0 && rect.bottom <= 4;
-      setOffScreen((prev) => (prev === isNowOffScreen ? prev : isNowOffScreen));
+      if (!nativeViewTimeline) {
+        const progress = Math.min(1, Math.max(0, -rect.top) / (Math.max(rect.height, 1) * 0.85));
+        stage.style.setProperty('--welcome-progress', progress.toFixed(4));
+      }
+      const nowOff = rect.height > 0 && rect.bottom <= 4;
+      setOffScreen((prev) => (prev === nowOff ? prev : nowOff));
     };
 
     const schedule = () => {
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(update);
-      }
+      if (rafId === null) rafId = window.requestAnimationFrame(update);
     };
 
     update();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
-
     return () => {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
@@ -71,21 +59,13 @@ export function Welcome() {
       aria-hidden={offScreen || undefined}
       inert={offScreen ? true : undefined}
     >
-      <div
-        ref={stageRef}
-        className="wrap welcome__stage"
-        style={{ '--welcome-progress': 0 } as CSSProperties}
-      >
+      <div ref={stageRef} className="wrap welcome__stage" style={{ '--welcome-progress': 0 } as CSSProperties}>
         <div className="welcome__meta">
           <span className="welcome__rule" aria-hidden="true" />
           <p className="welcome__eyebrow">{welcome.eyebrow}</p>
           <p className="welcome__subtitle">{welcome.subtitle}</p>
         </div>
-
-        <p className="welcome__display" aria-hidden={offScreen || undefined}>
-          {welcome.displayWord}
-        </p>
-
+        <p className="welcome__display" aria-hidden={offScreen || undefined}>{welcome.displayWord}</p>
         <div className="welcome__footer">
           <p className="welcome__phrase">{welcome.phrase}</p>
           <a className="welcome__cue" href="#hero">

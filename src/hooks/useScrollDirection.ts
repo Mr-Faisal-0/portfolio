@@ -1,15 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
 interface ScrollDirectionOptions {
-  /** Additional scroll threshold past the Welcome section before hiding. */
   topOffsetFromAnchorId?: string;
-  /** Scroll distance past anchor before header may hide. */
   topThreshold?: number;
-  /** Minimum downward scroll distance before hiding to prevent jitter. */
   downHysteresis?: number;
-  /** Minimum upward scroll distance before revealing to prevent jitter. */
   upHysteresis?: number;
-  /** Disable hiding (e.g., when menu is open or focus is inside header). */
   pinned?: boolean;
 }
 
@@ -22,78 +17,68 @@ export function useScrollDirection({
 }: ScrollDirectionOptions = {}) {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const lastYRef = useRef(0);
-  const deltaAccumRef = useRef(0);
-  const lastDirRef = useRef<'up' | 'down' | null>(null);
-  const hiddenRef = useRef(false);
-  const scrolledRef = useRef(false);
-  const rafRef = useRef<number | null>(null);
+  const stateRef = useRef({ y: 0, delta: 0, dir: null as 'up' | 'down' | null, hidden: false, scrolled: false, anchorH: 0 });
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    lastYRef.current = Math.max(0, window.scrollY);
+    const s = stateRef.current;
+    s.y = Math.max(0, window.scrollY);
+    let rafId: number | null = null;
+
+    const measureAnchor = () => {
+      const el = topOffsetFromAnchorId ? document.getElementById(topOffsetFromAnchorId) : null;
+      s.anchorH = el ? el.offsetHeight : 0;
+    };
 
     const update = () => {
-      rafRef.current = null;
+      rafId = null;
       const y = Math.max(0, window.scrollY);
-      const welcomeEl = topOffsetFromAnchorId
-        ? document.getElementById(topOffsetFromAnchorId)
-        : null;
-      const anchorOffset = welcomeEl ? welcomeEl.offsetHeight : 0;
-      const effectiveTopThreshold = anchorOffset + topThreshold;
-
-      const isScrolled = y > Math.max(24, anchorOffset);
-      if (isScrolled !== scrolledRef.current) {
-        scrolledRef.current = isScrolled;
+      const isScrolled = y > Math.max(24, s.anchorH);
+      if (isScrolled !== s.scrolled) {
+        s.scrolled = isScrolled;
         setScrolled(isScrolled);
       }
 
-      if (pinned || y <= effectiveTopThreshold) {
-        if (hiddenRef.current) {
-          hiddenRef.current = false;
+      if (pinned || y <= s.anchorH + topThreshold) {
+        if (s.hidden) {
+          s.hidden = false;
           setHidden(false);
         }
-        lastYRef.current = y;
-        deltaAccumRef.current = 0;
-        lastDirRef.current = null;
+        s.y = y;
+        s.delta = 0;
+        s.dir = null;
         return;
       }
 
-      const diff = y - lastYRef.current;
-      lastYRef.current = y;
-
+      const diff = y - s.y;
+      s.y = y;
       if (Math.abs(diff) < 2) return;
 
       const dir = diff > 0 ? 'down' : 'up';
-      if (dir !== lastDirRef.current) {
-        lastDirRef.current = dir;
-        deltaAccumRef.current = diff;
-      } else {
-        deltaAccumRef.current += diff;
-      }
+      s.delta = dir === s.dir ? s.delta + diff : diff;
+      s.dir = dir;
 
-      if (dir === 'down' && deltaAccumRef.current >= downHysteresis && !hiddenRef.current) {
-        hiddenRef.current = true;
+      if (dir === 'down' && s.delta >= downHysteresis && !s.hidden) {
+        s.hidden = true;
         setHidden(true);
-      } else if (dir === 'up' && deltaAccumRef.current <= -upHysteresis && hiddenRef.current) {
-        hiddenRef.current = false;
+      } else if (dir === 'up' && s.delta <= -upHysteresis && s.hidden) {
+        s.hidden = false;
         setHidden(false);
       }
     };
 
-    const onScroll = () => {
-      if (rafRef.current === null) {
-        rafRef.current = window.requestAnimationFrame(update);
-      }
+    const schedule = () => {
+      if (rafId === null) rafId = window.requestAnimationFrame(update);
     };
 
+    measureAnchor();
     update();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', measureAnchor, { passive: true });
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-      }
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', measureAnchor);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [topOffsetFromAnchorId, topThreshold, downHysteresis, upHysteresis, pinned]);
 

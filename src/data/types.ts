@@ -3,7 +3,6 @@ import type { ThemeName } from '../theme/themes';
 export interface ProjectMetric {
   label: string;
   value: string;
-  /** Primary repository file, configuration, or test backing this metric. */
   evidence: string;
 }
 
@@ -28,40 +27,25 @@ export interface Project {
   featured: boolean;
   order: number;
   architectureType: ProjectArchitectureKind;
-  /** Concise summary visible on cards and case study leads. */
   summary: string;
-  /** 01 — CONTEXT */
   problem: string;
-  /** 02 — APPROACH */
   approach: string;
-  /** 03 — ENGINEERING */
   engineering: string[];
-  /** 04 — IMPLEMENTATION */
   implementation: string[];
-  /** Key architectural trade-offs and decisions. */
   decisions: string[];
-  /** 05 — OUTCOME */
   outcome: string[];
-  /** Explicit implementation boundary or repository scope caveat. */
   scopeNote?: string;
   metrics: ProjectMetric[];
   stack: string[];
   repoUrl: string;
-  /** Set only when an independently functioning live deployment is verified. */
   demoUrl?: string | null;
-  /** Optional verified downloadable source archive inside public/ or https:// URL. */
   downloadUrl?: string | null;
-  /** Optional custom button/link label for `downloadUrl` (defaults to "Download ZIP"). */
   downloadLabel?: string;
-  /** Optional real screenshot path in public/ (never use conceptual SVG as screenshot). */
   screenshot?: string | null;
   hidden?: boolean;
 }
 
-export type CredentialCategory =
-  | 'Course completions'
-  | 'Competitions & hackathons'
-  | 'Other recognitions';
+export type CredentialCategory = 'Course completions' | 'Competitions & hackathons' | 'Other recognitions';
 
 export interface Credential {
   id: string;
@@ -126,9 +110,7 @@ export interface PortfolioData {
     portfolioTitle: string;
     title: string;
     description: string;
-    /** Populate only after live GitHub Pages deployment is verified HTTP 200. */
     canonicalUrl: string | null;
-    /** Path inside public/, e.g. 'og-image.png'. */
     socialImage: string | null;
     activeTheme: ThemeName;
     language: string;
@@ -146,7 +128,6 @@ export interface PortfolioData {
     altEmail: string | null;
     github: string;
     linkedin: string;
-    /** Keep null until genuine verified resume PDF exists in public/. */
     resume: string | null;
   };
   welcome: {
@@ -163,27 +144,8 @@ export interface PortfolioData {
     supportingCopy: string;
     figureCaption: string | null;
   };
-  sections: {
-    welcome: boolean;
-    work: boolean;
-    credentials: boolean;
-    approach: boolean;
-    experience: boolean;
-    education: boolean;
-    skills: boolean;
-    about: boolean;
-    contact: boolean;
-  };
-  text: {
-    work: SectionText;
-    credentials: SectionText;
-    approach: SectionText;
-    experience: SectionText;
-    education: SectionText;
-    skills: SectionText;
-    about: SectionText;
-    contact: SectionText;
-  };
+  sections: Record<'welcome' | 'work' | 'credentials' | 'approach' | 'experience' | 'education' | 'skills' | 'about' | 'contact', boolean>;
+  text: Record<'work' | 'credentials' | 'approach' | 'experience' | 'education' | 'skills' | 'about' | 'contact', SectionText>;
   featuredProjectId: string;
   projects: Project[];
   credentials: Credential[];
@@ -191,12 +153,6 @@ export interface PortfolioData {
   experience: ExperienceEntry[];
   approach: ApproachStep[];
   skills: SkillGroup[];
-  about: {
-    paragraphs: string[];
-    focusAreas: string[];
-  };
-  contact: {
-    headline: string;
-    invitation: string;
-  };
+  about: { paragraphs: string[]; focusAreas: string[] };
+  contact: { headline: string; invitation: string };
 }

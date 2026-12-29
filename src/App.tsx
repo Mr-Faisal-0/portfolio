@@ -14,8 +14,7 @@ import { useInteractive3D } from './hooks/useInteractive3D';
 import { useReducedMotion } from './hooks/useReducedMotion';
 
 export default function App() {
-  const reducedMotion = useReducedMotion();
-  useInteractive3D(!reducedMotion);
+  useInteractive3D(!useReducedMotion());
 
   return (
     <>

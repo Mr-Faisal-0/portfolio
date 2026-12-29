@@ -8,25 +8,21 @@ import { ArrowUpRightIcon, MenuIcon } from './Icons';
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
-  const [activeId, setActiveId] = useState<string>(navItems[0]?.id ?? 'work');
+  const [activeId, setActiveId] = useState(navItems[0]?.id ?? 'work');
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const navRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
   const resume = resumeHref();
   const { person } = portfolio;
 
   const { hidden, scrolled } = useScrollDirection({
     topThreshold: 120,
-    downHysteresis: 32,
-    upHysteresis: 18,
     pinned: menuOpen || focusWithin,
   });
 
-  // Escape closes mobile navigation and returns focus to the toggle button.
   useEffect(() => {
     if (!menuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
         setMenuOpen(false);
         toggleRef.current?.focus();
       }
@@ -35,91 +31,66 @@ export function Header() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
-  // Reset mobile drawer state when resizing up to desktop layout.
   useEffect(() => {
-    const mql = window.matchMedia('(min-width: 900px)');
-    const onChange = () => {
-      if (mql.matches) setMenuOpen(false);
-    };
+    const mql = window.matchMedia?.('(min-width: 900px)');
+    if (!mql) return;
+    const onChange = () => { if (mql.matches) setMenuOpen(false); };
     mql.addEventListener('change', onChange);
     return () => mql.removeEventListener('change', onChange);
   }, []);
 
-  // Track full-page scroll progress via CSS variable for browsers without scroll() timeline.
+  // Fallback scroll progress variable only when CSS scroll() timeline is unsupported.
   useEffect(() => {
     const root = document.documentElement;
-    if (reducedMotion) {
-      root.style.setProperty('--scroll-progress', '0');
-      return;
-    }
+    if (reducedMotion) return void root.style.setProperty('--scroll-progress', '0');
+    if (typeof CSS !== 'undefined' && CSS.supports?.('animation-timeline', 'scroll()')) return;
 
     let rafId: number | null = null;
-    const syncProgress = () => {
+    let maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+
+    const measure = () => { maxScroll = Math.max(0, root.scrollHeight - window.innerHeight); };
+    const sync = () => {
       rafId = null;
-      const docHeight = root.scrollHeight - window.innerHeight;
-      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
       root.style.setProperty('--scroll-progress', ratio.toFixed(4));
     };
+    const onScroll = () => { if (rafId === null) rafId = window.requestAnimationFrame(sync); };
+    const onResize = () => { measure(); onScroll(); };
 
-    const onScroll = () => {
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(syncProgress);
-      }
-    };
-
-    syncProgress();
+    sync();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [reducedMotion]);
 
-  // Track which primary section is active inside the viewport.
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
-    const sectionIds = navItems.map((item) => item.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    if (elements.length === 0) return;
-
+    const elements = navItems.map((i) => document.getElementById(i.id)).filter((el): el is HTMLElement => Boolean(el));
+    if (!elements.length) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        const visibleEntries = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visibleEntries[0]?.target.id) {
-          setActiveId(visibleEntries[0].target.id);
-        }
+        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (hit?.target.id) setActiveId(hit.target.id);
       },
       { rootMargin: '-25% 0px -60% 0px', threshold: 0 },
     );
-
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
-
-  const handleFocus = () => setFocusWithin(true);
-
-  const handleBlur = (event: FocusEvent<HTMLElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-      setFocusWithin(false);
-    }
-  };
 
   const closeMenu = () => setMenuOpen(false);
 
   return (
     <header
-      className={`site-header${hidden ? ' is-hidden' : ''}${scrolled ? ' is-scrolled' : ''}${
-        reducedMotion ? ' is-static-motion' : ''
-      }`}
-      onFocus={handleFocus}
-      onBlur={handleBlur}
+      className={`site-header${hidden ? ' is-hidden' : ''}${scrolled ? ' is-scrolled' : ''}${reducedMotion ? ' is-static-motion' : ''}`}
+      onFocus={() => setFocusWithin(true)}
+      onBlur={(e: FocusEvent<HTMLElement>) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusWithin(false);
+      }}
     >
       <div className="wrap site-header__bar">
         <a className="wordmark" href="#top" onClick={closeMenu}>
@@ -134,26 +105,21 @@ export function Header() {
           aria-expanded={menuOpen}
           aria-controls="primary-nav"
           aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          onClick={() => setMenuOpen((prev) => !prev)}
+          onClick={() => setMenuOpen((p) => !p)}
         >
           <MenuIcon open={menuOpen} />
         </button>
 
-        <nav
-          id="primary-nav"
-          ref={navRef}
-          className={`site-nav${menuOpen ? ' is-open' : ''}`}
-          aria-label="Primary navigation"
-        >
+        <nav id="primary-nav" className={`site-nav${menuOpen ? ' is-open' : ''}`} aria-label="Primary navigation">
           <ul className="site-nav__list">
             {navItems.map((item) => {
-              const isActive = activeId === item.id;
+              const active = activeId === item.id;
               return (
                 <li key={item.id}>
                   <a
                     href={item.href}
-                    className={`site-nav__link${isActive ? ' is-active' : ''}`}
-                    aria-current={isActive ? 'location' : undefined}
+                    className={`site-nav__link${active ? ' is-active' : ''}`}
+                    aria-current={active ? 'location' : undefined}
                     onClick={closeMenu}
                   >
                     {item.label}
@@ -163,16 +129,8 @@ export function Header() {
             })}
             {resume ? (
               <li>
-                <a
-                  className="btn btn--sm btn--outline"
-                  href={resume}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={closeMenu}
-                >
-                  Resume
-                  <ArrowUpRightIcon />
-                  <span className="sr-only"> (opens in new tab)</span>
+                <a className="btn btn--sm btn--outline" href={resume} target="_blank" rel="noopener noreferrer" onClick={closeMenu}>
+                  Resume<ArrowUpRightIcon /><span className="sr-only"> (opens in new tab)</span>
                 </a>
               </li>
             ) : null}

@@ -3,388 +3,247 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 import { resolvePublicAssetUrl } from '../lib/content';
 import { VolumeMutedIcon, VolumeOnIcon } from './Icons';
 
-const LONG_PRESS_DELAY_MS = 380;
-const TOUCH_MOVE_CANCEL_PX = 12;
-const SYNTHETIC_MOUSE_GUARD_MS = 700;
+const LONG_PRESS_MS = 380;
+const MOVE_CANCEL_PX = 12;
+const SYNTHETIC_GUARD_MS = 700;
 
-/**
- * Looping 10-second Hero pipeline video.
- * Plays visually muted by default; plays audio ONLY while the desktop cursor
- * hovers over the video window or while a mobile user long-presses on it.
- */
+type AudioState = { hover: boolean; manualMute: boolean; longPress: boolean; keyboard: boolean; blocked: boolean };
+const INIT_AUDIO: AudioState = { hover: false, manualMute: false, longPress: false, keyboard: false, blocked: false };
+const wantsSound = (s: AudioState) => (s.hover && !s.manualMute) || s.longPress || s.keyboard;
+const PACKET_DOTS = [21, 29, 37] as const;
+const PACKET_BARS: ReadonlyArray<readonly [number, number]> = [[22, 22], [30, 24], [38, 18]];
+
+/** Looping hero demo video with cursor-only hover audio and mobile long-press audio. */
 export function PipelineVideo() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const reducedMotion = useReducedMotion();
 
-  const [isHovering, setIsHovering] = useState(false);
-  const [hoverManualMute, setHoverManualMute] = useState(false);
-  const [isLongPressing, setIsLongPressing] = useState(false);
-  const [isKeyboardActive, setIsKeyboardActive] = useState(false);
-  const [needsGestureUnlock, setNeedsGestureUnlock] = useState(false);
+  const [audio, setAudio] = useState<AudioState>(INIT_AUDIO);
   const [isBuffering, setIsBuffering] = useState(false);
-  const [isCoarseDevice, setIsCoarseDevice] = useState(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-    return window.matchMedia('(hover: none), (pointer: coarse)').matches;
-  });
+  const [isCoarse, setIsCoarse] = useState(
+    () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: none), (pointer: coarse)').matches),
+  );
 
-  const isHoveringRef = useRef(false);
-  const hoverManualMuteRef = useRef(false);
-  const isLongPressingRef = useRef(false);
-  const isKeyboardActiveRef = useRef(false);
-  const lastTouchTimeRef = useRef(0);
-  const lastPointerTypeRef = useRef<string>('mouse');
-
-  const longPressTimerRef = useRef<number | null>(null);
-  const touchStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
-  const bufferTimerRef = useRef<number | null>(null);
+  const audioRef = useRef(INIT_AUDIO);
+  const lastTouchRef = useRef(0);
+  const lastPtrTypeRef = useRef('mouse');
+  const timersRef = useRef<{ press: number | null; buf: number | null }>({ press: null, buf: null });
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const unlockCleanupRef = useRef<(() => void) | null>(null);
 
-  const videoSrc = resolvePublicAssetUrl('media/hero-pipeline.mp4') ?? './media/hero-pipeline.mp4';
-  const captionsSrc =
-    resolvePublicAssetUrl('media/hero-pipeline.vtt') ?? './media/hero-pipeline.vtt';
+  const syncAudio = useCallback((patch: Partial<AudioState>) => {
+    const next = { ...audioRef.current, ...patch };
+    audioRef.current = next;
+    setAudio(next);
+  }, []);
 
-  const audioRequested = (isHovering && !hoverManualMute) || isLongPressing || isKeyboardActive;
-  const effectiveMuted = !audioRequested || needsGestureUnlock;
-
-  const bufferPreview =
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('bufferPreview') === '1';
-  const showBufferOverlay = bufferPreview || isBuffering;
-
-  const clearLongPressTimer = useCallback(() => {
-    if (longPressTimerRef.current !== null) {
-      window.clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
+  const clearTimer = useCallback((key: 'press' | 'buf') => {
+    const id = timersRef.current[key];
+    if (id !== null) {
+      window.clearTimeout(id);
+      timersRef.current[key] = null;
     }
   }, []);
 
-  const clearUnlockListeners = useCallback(() => {
+  const clearUnlock = useCallback(() => {
     unlockCleanupRef.current?.();
     unlockCleanupRef.current = null;
   }, []);
 
-  const clearBufferTimer = useCallback(() => {
-    if (bufferTimerRef.current !== null) {
-      window.clearTimeout(bufferTimerRef.current);
-      bufferTimerRef.current = null;
-    }
-  }, []);
-
-  const isAudioStillWanted = useCallback(() => {
-    return (
-      (isHoveringRef.current && !hoverManualMuteRef.current) ||
-      isLongPressingRef.current ||
-      isKeyboardActiveRef.current
-    );
-  }, []);
-
-  const muteVideo = useCallback(() => {
-    const video = videoRef.current;
-    if (video) {
-      video.muted = true;
-    }
+  const effectiveMuted = !wantsSound(audio) || audio.blocked;
+  const muteNow = useCallback(() => {
+    if (videoRef.current) videoRef.current.muted = true;
   }, []);
 
   const attemptUnmuteRef = useRef<() => Promise<void>>(async () => {});
-
   const attemptUnmute = useCallback(async () => {
     const video = videoRef.current;
-    if (!video || !isAudioStillWanted()) return;
+    if (!video || !wantsSound(audioRef.current)) return;
 
     video.muted = false;
     try {
-      const result = video.play();
-      if (result && typeof result.then === 'function') {
-        await result;
-      }
-      if (!isAudioStillWanted()) {
+      const p = video.play();
+      if (p && typeof p.then === 'function') await p;
+      if (!wantsSound(audioRef.current)) {
         video.muted = true;
         return;
       }
-      setNeedsGestureUnlock(false);
-      clearUnlockListeners();
+      syncAudio({ blocked: false });
+      clearUnlock();
     } catch {
-      // Browser blocked unmuted playback before a direct user gesture; keep video playing muted.
       video.muted = true;
-      if (!reducedMotion) {
-        const mutedPlay = video.play();
-        if (mutedPlay && typeof mutedPlay.catch === 'function') {
-          mutedPlay.catch(() => undefined);
-        }
-      }
-      if (!isAudioStillWanted()) return;
-      setNeedsGestureUnlock(true);
-
+      if (!reducedMotion) video.play()?.catch?.(() => undefined);
+      if (!wantsSound(audioRef.current)) return;
+      syncAudio({ blocked: true });
       if (!unlockCleanupRef.current) {
-        const onUnlockGesture = () => {
-          clearUnlockListeners();
-          setNeedsGestureUnlock(false);
-          if (isAudioStillWanted()) {
-            void attemptUnmuteRef.current();
-          }
+        const unlock = () => {
+          clearUnlock();
+          syncAudio({ blocked: false });
+          if (wantsSound(audioRef.current)) void attemptUnmuteRef.current();
         };
-        window.addEventListener('pointerdown', onUnlockGesture, { passive: true });
-        window.addEventListener('keydown', onUnlockGesture);
+        window.addEventListener('pointerdown', unlock, { passive: true });
+        window.addEventListener('keydown', unlock);
         unlockCleanupRef.current = () => {
-          window.removeEventListener('pointerdown', onUnlockGesture);
-          window.removeEventListener('keydown', onUnlockGesture);
+          window.removeEventListener('pointerdown', unlock);
+          window.removeEventListener('keydown', unlock);
         };
       }
     }
-  }, [clearUnlockListeners, isAudioStillWanted, reducedMotion]);
+  }, [clearUnlock, reducedMotion, syncAudio]);
 
-  useEffect(() => {
-    attemptUnmuteRef.current = attemptUnmute;
-  }, [attemptUnmute]);
+  useEffect(() => { attemptUnmuteRef.current = attemptUnmute; }, [attemptUnmute]);
+  useEffect(() => { if (videoRef.current) videoRef.current.muted = effectiveMuted; }, [effectiveMuted]);
 
-  // Keep DOM video.muted synced with effectiveMuted
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = effectiveMuted;
-  }, [effectiveMuted]);
-
-  // Start muted looping visual playback on mount when reduced motion is off
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     video.muted = true;
-
-    if (!reducedMotion) {
-      const playAttempt = video.play();
-      if (playAttempt && typeof playAttempt.catch === 'function') {
-        playAttempt.catch(() => undefined);
-      }
-    }
-
+    if (!reducedMotion) video.play()?.catch?.(() => undefined);
     return () => {
-      clearLongPressTimer();
-      clearBufferTimer();
-      clearUnlockListeners();
+      clearTimer('press');
+      clearTimer('buf');
+      clearUnlock();
     };
-  }, [clearBufferTimer, clearLongPressTimer, clearUnlockListeners, reducedMotion]);
+  }, [clearTimer, clearUnlock, reducedMotion]);
 
-  // Safety release if pointerup/pointercancel/blur happens outside the video bounds during touch hold
   useEffect(() => {
-    if (!isLongPressing) return;
-
-    const endTouchHold = () => {
-      clearLongPressTimer();
+    if (!audio.longPress) return;
+    const endHold = () => {
+      clearTimer('press');
       touchStartRef.current = null;
-      lastTouchTimeRef.current = Date.now();
-      setNeedsGestureUnlock(false);
-      clearUnlockListeners();
-      if (isLongPressingRef.current) {
-        isLongPressingRef.current = false;
-        setIsLongPressing(false);
-      }
-      if (!isAudioStillWanted()) {
-        muteVideo();
-      }
+      lastTouchRef.current = Date.now();
+      clearUnlock();
+      syncAudio({ longPress: false, blocked: false });
+      if (!wantsSound(audioRef.current)) muteNow();
     };
-
-    window.addEventListener('pointerup', endTouchHold, { passive: true });
-    window.addEventListener('pointercancel', endTouchHold, { passive: true });
-    window.addEventListener('blur', endTouchHold);
-
+    window.addEventListener('pointerup', endHold, { passive: true });
+    window.addEventListener('pointercancel', endHold, { passive: true });
+    window.addEventListener('blur', endHold);
     return () => {
-      window.removeEventListener('pointerup', endTouchHold);
-      window.removeEventListener('pointercancel', endTouchHold);
-      window.removeEventListener('blur', endTouchHold);
+      window.removeEventListener('pointerup', endHold);
+      window.removeEventListener('pointercancel', endHold);
+      window.removeEventListener('blur', endHold);
     };
-  }, [clearLongPressTimer, clearUnlockListeners, isAudioStillWanted, isLongPressing, muteVideo]);
+  }, [audio.longPress, clearTimer, clearUnlock, muteNow, syncAudio]);
 
-  // Desktop cursor enters video window -> play audio
-  const handlePointerEnter = (event: PointerEvent<HTMLDivElement>) => {
-    lastPointerTypeRef.current = event.pointerType || 'mouse';
-    if (event.pointerType === 'touch') return;
-    if (Date.now() - lastTouchTimeRef.current < SYNTHETIC_MOUSE_GUARD_MS) return;
-
-    setIsCoarseDevice(false);
-    isHoveringRef.current = true;
-    hoverManualMuteRef.current = false;
-    setIsHovering(true);
-    setHoverManualMute(false);
+  const enterDesktop = (type: string) => {
+    if (type === 'touch' || Date.now() - lastTouchRef.current < SYNTHETIC_GUARD_MS) return;
+    setIsCoarse(false);
+    syncAudio({ hover: true, manualMute: false });
     void attemptUnmute();
   };
 
-  // Desktop cursor leaves video window -> mute immediately
-  const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'touch') return;
-
-    isHoveringRef.current = false;
-    hoverManualMuteRef.current = false;
-    setIsHovering(false);
-    setHoverManualMute(false);
-    setNeedsGestureUnlock(false);
-    clearUnlockListeners();
-
-    if (!isAudioStillWanted()) {
-      muteVideo();
-    }
+  const handlePointerEnter = (e: PointerEvent<HTMLDivElement>) => {
+    lastPtrTypeRef.current = e.pointerType || 'mouse';
+    enterDesktop(lastPtrTypeRef.current);
   };
 
-  // Touch press start (mobile long press) OR mouse click while hovering to unlock blocked autoplay
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    lastPointerTypeRef.current = event.pointerType || 'mouse';
+  const handlePointerLeave = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
+    clearUnlock();
+    syncAudio({ hover: false, manualMute: false, blocked: false });
+    if (!wantsSound(audioRef.current)) muteNow();
+  };
 
-    if (event.pointerType === 'touch') {
-      setIsCoarseDevice(true);
-      lastTouchTimeRef.current = Date.now();
-      clearLongPressTimer();
-      touchStartRef.current = {
-        x: event.clientX,
-        y: event.clientY,
-        pointerId: event.pointerId,
-      };
-
-      longPressTimerRef.current = window.setTimeout(() => {
-        longPressTimerRef.current = null;
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    lastPtrTypeRef.current = e.pointerType || 'mouse';
+    if (e.pointerType === 'touch') {
+      setIsCoarse(true);
+      lastTouchRef.current = Date.now();
+      clearTimer('press');
+      touchStartRef.current = { x: e.clientX, y: e.clientY };
+      timersRef.current.press = window.setTimeout(() => {
+        timersRef.current.press = null;
         if (!touchStartRef.current) return;
-        isLongPressingRef.current = true;
-        setIsLongPressing(true);
+        syncAudio({ longPress: true });
         void attemptUnmute();
-      }, LONG_PRESS_DELAY_MS);
+      }, LONG_PRESS_MS);
       return;
     }
-
-    // Desktop mouse click inside video window unlocks autoplay if browser blocked initial hover sound
-    if (isHoveringRef.current && !hoverManualMuteRef.current) {
-      setNeedsGestureUnlock(false);
-      clearUnlockListeners();
+    if (audioRef.current.hover && !audioRef.current.manualMute) {
+      clearUnlock();
+      syncAudio({ blocked: false });
       void attemptUnmute();
     }
   };
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== 'touch') {
-      if (
-        !isHoveringRef.current &&
-        Date.now() - lastTouchTimeRef.current >= SYNTHETIC_MOUSE_GUARD_MS
-      ) {
-        handlePointerEnter(event);
-      }
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'touch') {
+      if (!audioRef.current.hover) enterDesktop(e.pointerType || 'mouse');
       return;
     }
-    if (!touchStartRef.current || isLongPressingRef.current) {
-      return;
-    }
-    const dx = event.clientX - touchStartRef.current.x;
-    const dy = event.clientY - touchStartRef.current.y;
-    if (Math.hypot(dx, dy) > TOUCH_MOVE_CANCEL_PX) {
-      clearLongPressTimer();
+    if (!touchStartRef.current || audioRef.current.longPress) return;
+    if (Math.hypot(e.clientX - touchStartRef.current.x, e.clientY - touchStartRef.current.y) > MOVE_CANCEL_PX) {
+      clearTimer('press');
       touchStartRef.current = null;
     }
   };
 
-  const handleTouchRelease = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== 'touch') return;
-    lastTouchTimeRef.current = Date.now();
-    clearLongPressTimer();
+  const handleTouchRelease = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'touch') return;
+    lastTouchRef.current = Date.now();
+    clearTimer('press');
     touchStartRef.current = null;
-    setNeedsGestureUnlock(false);
-    clearUnlockListeners();
-
-    if (isLongPressingRef.current) {
-      isLongPressingRef.current = false;
-      setIsLongPressing(false);
-      if (!isAudioStillWanted()) {
-        muteVideo();
-      }
+    clearUnlock();
+    if (audioRef.current.longPress) {
+      syncAudio({ longPress: false, blocked: false });
+      if (!wantsSound(audioRef.current)) muteNow();
+    } else {
+      syncAudio({ blocked: false });
     }
   };
 
-  const handleAudioButtonClick = (event: MouseEvent<HTMLButtonElement>) => {
-    // Keyboard activation (Enter / Space)
-    if (event.detail === 0) {
-      const next = !isKeyboardActiveRef.current;
-      isKeyboardActiveRef.current = next;
-      setIsKeyboardActive(next);
-      setNeedsGestureUnlock(false);
-      if (next) {
-        void attemptUnmute();
-      } else if (!isAudioStillWanted()) {
-        muteVideo();
-      }
+  const handleButtonClick = (e: MouseEvent<HTMLButtonElement>) => {
+    if (e.detail === 0) {
+      const next = !audioRef.current.keyboard;
+      syncAudio({ keyboard: next, blocked: false });
+      if (next) void attemptUnmute();
+      else if (!wantsSound(audioRef.current)) muteNow();
       return;
     }
-
-    // Ignore short touch taps so mobile audio stays strictly long-press only
-    if (lastPointerTypeRef.current === 'touch') {
-      return;
-    }
-
-    // Desktop click while hovering
-    if (needsGestureUnlock && isHoveringRef.current) {
-      setNeedsGestureUnlock(false);
-      hoverManualMuteRef.current = false;
-      setHoverManualMute(false);
+    if (lastPtrTypeRef.current === 'touch' || !audioRef.current.hover) return;
+    if (audioRef.current.blocked) {
+      syncAudio({ blocked: false, manualMute: false });
       void attemptUnmute();
       return;
     }
-
-    if (isHoveringRef.current) {
-      const nextManualMute = !hoverManualMuteRef.current;
-      hoverManualMuteRef.current = nextManualMute;
-      setHoverManualMute(nextManualMute);
-      if (nextManualMute) {
-        if (!isAudioStillWanted()) muteVideo();
-      } else {
-        void attemptUnmute();
-      }
+    const nextMute = !audioRef.current.manualMute;
+    syncAudio({ manualMute: nextMute });
+    if (nextMute) {
+      if (!wantsSound(audioRef.current)) muteNow();
+    } else {
+      void attemptUnmute();
     }
   };
 
-  const handleShellBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) {
-      return;
-    }
-    if (isKeyboardActiveRef.current) {
-      isKeyboardActiveRef.current = false;
-      setIsKeyboardActive(false);
-      if (!isAudioStillWanted()) {
-        muteVideo();
-      }
+  const handleBlur = (e: FocusEvent<HTMLDivElement>) => {
+    if (e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return;
+    if (audioRef.current.keyboard) {
+      syncAudio({ keyboard: false });
+      if (!wantsSound(audioRef.current)) muteNow();
     }
   };
 
   const handleLoadStart = () => {
-    clearBufferTimer();
-    const video = videoRef.current;
-    if (video && video.readyState >= 3) {
-      setIsBuffering(false);
-      return;
-    }
-    bufferTimerRef.current = window.setTimeout(() => {
-      if (videoRef.current && videoRef.current.readyState < 3) {
-        setIsBuffering(true);
-      }
+    clearTimer('buf');
+    if (videoRef.current && videoRef.current.readyState >= 3) return setIsBuffering(false);
+    timersRef.current.buf = window.setTimeout(() => {
+      if (videoRef.current && videoRef.current.readyState < 3) setIsBuffering(true);
     }, 180);
   };
+  const handleWaiting = () => { clearTimer('buf'); setIsBuffering(true); };
+  const handleReady = () => { clearTimer('buf'); setIsBuffering(false); };
 
-  const handleWaiting = () => {
-    clearBufferTimer();
-    setIsBuffering(true);
-  };
+  const videoSrc = resolvePublicAssetUrl('media/hero-pipeline.mp4') ?? './media/hero-pipeline.mp4';
+  const captionsSrc = resolvePublicAssetUrl('media/hero-pipeline.vtt') ?? './media/hero-pipeline.vtt';
+  const bufferPreview = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('bufferPreview') === '1';
 
-  const handleReady = () => {
-    clearBufferTimer();
-    setIsBuffering(false);
-  };
-
-  const statusText = !effectiveMuted
-    ? 'Sound'
-    : needsGestureUnlock && isHovering
-      ? 'Click for audio'
-      : isCoarseDevice
-        ? 'Hold for audio'
-        : 'Hover for audio';
-
-  const statusAriaLabel = !effectiveMuted
+  const label = !effectiveMuted ? 'Sound' : audio.blocked && audio.hover ? 'Click for audio' : isCoarse ? 'Hold for audio' : 'Hover for audio';
+  const ariaLabel = !effectiveMuted
     ? 'Mute video audio'
-    : isCoarseDevice
+    : isCoarse
       ? 'Press and hold video to play audio'
-      : needsGestureUnlock && isHovering
+      : audio.blocked && audio.hover
         ? 'Click to enable hover video audio'
         : 'Hover over video to play audio';
 
@@ -397,8 +256,8 @@ export function PipelineVideo() {
       onPointerMove={handlePointerMove}
       onPointerUp={handleTouchRelease}
       onPointerCancel={handleTouchRelease}
-      onBlur={handleShellBlur}
-      onContextMenu={(event) => event.preventDefault()}
+      onBlur={handleBlur}
+      onContextMenu={(e) => e.preventDefault()}
     >
       <video
         ref={videoRef}
@@ -420,46 +279,28 @@ export function PipelineVideo() {
         <track kind="captions" src={captionsSrc} srcLang="en" label="English descriptions" />
       </video>
 
-      {showBufferOverlay ? (
+      {bufferPreview || isBuffering ? (
         <div className="hero-video__buffer" role="status" aria-live="polite">
           <div className="packet-loader" aria-hidden="true">
             <svg className="packet-loader__svg" viewBox="0 0 112 58" fill="none">
-              {/* Incoming small data packets flowing directly into page lines */}
-              <rect x="6" y="21" width="8" height="6" rx="1.2" className="packet-dot packet-dot--1" />
-              <rect x="6" y="29" width="8" height="6" rx="1.2" className="packet-dot packet-dot--2" />
-              <rect x="6" y="37" width="8" height="6" rx="1.2" className="packet-dot packet-dot--3" />
-
-              {/* Target document page being filled by incoming packets */}
-              <path
-                d="M62 8H88L98 18V50H62V8Z"
-                className="packet-page__frame"
-              />
+              {PACKET_DOTS.map((y, i) => <rect key={y} x="6" y={y} width="8" height="6" rx="1.2" className={`packet-dot packet-dot--${i + 1}`} />)}
+              <path d="M62 8H88L98 18V50H62V8Z" className="packet-page__frame" />
               <path d="M88 8V18H98" className="packet-page__fold" />
-
-              {/* Page lines filling progressively as packets arrive */}
-              <rect x="68" y="22" width="22" height="4" rx="1" className="packet-page__track" />
-              <rect x="68" y="22" width="22" height="4" rx="1" className="packet-page__fill packet-page__fill--1" />
-
-              <rect x="68" y="30" width="24" height="4" rx="1" className="packet-page__track" />
-              <rect x="68" y="30" width="24" height="4" rx="1" className="packet-page__fill packet-page__fill--2" />
-
-              <rect x="68" y="38" width="18" height="4" rx="1" className="packet-page__track" />
-              <rect x="68" y="38" width="18" height="4" rx="1" className="packet-page__fill packet-page__fill--3" />
+              {PACKET_BARS.map(([y, width], i) => (
+                <g key={y}>
+                  <rect x="68" y={y} width={width} height="4" rx="1" className="packet-page__track" />
+                  <rect x="68" y={y} width={width} height="4" rx="1" className={`packet-page__fill packet-page__fill--${i + 1}`} />
+                </g>
+              ))}
             </svg>
             <span className="packet-loader__label">Buffering stream</span>
           </div>
         </div>
       ) : null}
 
-      <button
-        type="button"
-        className={`hero-video__audio-btn${!effectiveMuted ? ' is-active' : ''}`}
-        aria-pressed={!effectiveMuted}
-        aria-label={statusAriaLabel}
-        onClick={handleAudioButtonClick}
-      >
+      <button type="button" className={`hero-video__audio-btn${!effectiveMuted ? ' is-active' : ''}`} aria-pressed={!effectiveMuted} aria-label={ariaLabel} onClick={handleButtonClick}>
         {effectiveMuted ? <VolumeMutedIcon /> : <VolumeOnIcon />}
-        <span>{statusText}</span>
+        <span>{label}</span>
       </button>
     </div>
   );
