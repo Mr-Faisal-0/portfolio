@@ -265,18 +265,26 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     render(<App />);
     const section = document.getElementById('credentials')!;
 
-    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(10);
-    // All 10 certificate images + 2 verified external links (Claude Academy + Credly)
-    expect(within(section).getAllByRole('img')).toHaveLength(10);
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(14);
+    // All 14 certificate images + 5 verified external links (4 Claude Academy + 1 Credly)
+    expect(within(section).getAllByRole('img')).toHaveLength(14);
     const verifyLinks = within(section).getAllByRole('link', { name: /Verify credential/i });
-    expect(verifyLinks).toHaveLength(2);
+    expect(verifyLinks).toHaveLength(5);
     expect(verifyLinks.map((el) => el.getAttribute('href'))).toEqual([
+      'https://academy.claude.com/verify/a2fb175a67270f4b296106eb185bc366',
+      'https://academy.claude.com/verify/63fe69afdefb03333845318ba1270af7',
+      'https://academy.claude.com/verify/1fc0dfbab420f5a88f6adfbd3435135c',
       'https://academy.claude.com/verify/17f2885aa1af8a945e9deeeb4b1c947a',
       'https://www.credly.com/badges/7888fd46-ac81-4bcc-be26-e66924dbeb95',
     ]);
 
     fireEvent.click(within(section).getByRole('button', { name: /Course completions/i }));
-    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(8);
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(11);
+    expect(within(section).getByText('Claude Code 101')).toBeInTheDocument();
+    expect(
+      within(section).getByText('Building effective human-agent teams (beta)'),
+    ).toBeInTheDocument();
+    expect(within(section).getByText('Claude 101')).toBeInTheDocument();
     expect(
       within(section).getByText('Introduction to Generative AI - Art of the Possible'),
     ).toBeInTheDocument();
@@ -286,35 +294,43 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     expect(within(section).getByText('2nd Place — Django Hackathon')).toBeInTheDocument();
 
     fireEvent.click(within(section).getByRole('button', { name: /Other recognitions/i }));
-    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(1);
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(2);
+    expect(within(section).getByText('Gemini for Bharat Challenge')).toBeInTheDocument();
     expect(
       within(section).getByText('3rd Round Participant — Ideation Program'),
     ).toBeInTheDocument();
 
-    fireEvent.click(within(section).getByRole('button', { name: /All/i }));
-    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(10);
+    fireEvent.click(within(section).getByRole('button', { name: /^All$/i }));
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(14);
+
+    // Education & Milestones ledger includes the new Dec 2026 credentials automatically
+    const edu = document.getElementById('education')!;
+    expect(within(edu).getByText('Claude Code 101')).toBeInTheDocument();
+    expect(within(edu).getByText('Building effective human-agent teams (beta)')).toBeInTheDocument();
+    expect(within(edu).getByText('Claude 101')).toBeInTheDocument();
+    expect(within(edu).getByText('Gemini for Bharat Challenge')).toBeInTheDocument();
 
     // Open Lightbox on first certificate image, confirm portal onto document.body, step next/prev, and close with Escape
     const inspectBtns = within(section).getAllByRole('button', {
       name: /Inspect certificate image/i,
     });
-    expect(inspectBtns).toHaveLength(10);
+    expect(inspectBtns).toHaveLength(14);
     fireEvent.click(inspectBtns[0]);
 
     let dialog = screen.getByRole('dialog');
     expect(dialog.parentElement).toBe(document.body);
     expect(section.contains(dialog)).toBe(false);
     expect(document.body.style.overflow).toBe('hidden');
-    expect(within(dialog).getByText('Introduction to Generative AI - Art of the Possible')).toBeInTheDocument();
+    expect(within(dialog).getByText('Claude Code 101')).toBeInTheDocument();
 
     fireEvent.click(within(dialog).getByRole('button', { name: /Next certificate/i }));
-    expect(within(dialog).getByText('Cyber Job Simulation')).toBeInTheDocument();
+    expect(within(dialog).getByText('Building effective human-agent teams (beta)')).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: 'ArrowRight' });
-    expect(within(dialog).getByText('Claude Code in action')).toBeInTheDocument();
+    expect(within(dialog).getByText('Claude 101')).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: 'ArrowLeft' });
-    expect(within(dialog).getByText('Cyber Job Simulation')).toBeInTheDocument();
+    expect(within(dialog).getByText('Building effective human-agent teams (beta)')).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -326,7 +342,7 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
       fireEvent.click(btn);
       dialog = screen.getByRole('dialog');
       expect(dialog.parentElement).toBe(document.body);
-      expect(within(dialog).getByText(new RegExp(`· ${idx + 1} of 10`))).toBeInTheDocument();
+      expect(within(dialog).getByText(new RegExp(`· ${idx + 1} of 14`))).toBeInTheDocument();
       const closeTarget =
         idx % 2 === 0
           ? dialog.querySelector('.lightbox__close')!

@@ -841,6 +841,58 @@ export const portfolio: PortfolioData = {
 
   credentials: [
     {
+      id: 'claude-code-101-2026',
+      name: 'Claude Code 101',
+      issuer: 'Claude Academy',
+      category: 'Course completions',
+      completionDate: 'Dec 2026',
+      certificateImage: 'certificates/claude-code-101.jpg',
+      verificationUrl: 'https://academy.claude.com/verify/a2fb175a67270f4b296106eb185bc366',
+      description:
+        'Course completion badge from Claude Academy for Claude Code 101 (issued December 29, 2026).',
+      supportingEvidence:
+        'Owner-supplied Claude Academy Course Completion Badge PDF (Dec 29, 2026) and academy.claude.com verification URL.',
+    },
+    {
+      id: 'claude-human-agent-teams-2026',
+      name: 'Building effective human-agent teams (beta)',
+      issuer: 'Claude Academy',
+      category: 'Course completions',
+      completionDate: 'Dec 2026',
+      certificateImage: 'certificates/claude-human-agent-teams.jpg',
+      verificationUrl: 'https://academy.claude.com/verify/63fe69afdefb03333845318ba1270af7',
+      description:
+        'Course completion badge from Claude Academy for Building effective human-agent teams (beta) (issued December 29, 2026).',
+      supportingEvidence:
+        'Owner-supplied Claude Academy Course Completion Badge PDF (Dec 29, 2026) and academy.claude.com verification URL.',
+    },
+    {
+      id: 'claude-101-2026',
+      name: 'Claude 101',
+      issuer: 'Claude Academy',
+      category: 'Course completions',
+      completionDate: 'Dec 2026',
+      certificateImage: 'certificates/claude-101.jpg',
+      verificationUrl: 'https://academy.claude.com/verify/1fc0dfbab420f5a88f6adfbd3435135c',
+      description:
+        'Course completion badge from Claude Academy for Claude 101 (issued December 29, 2026).',
+      supportingEvidence:
+        'Owner-supplied Claude Academy Course Completion Badge PDF (Dec 29, 2026) and academy.claude.com verification URL.',
+    },
+    {
+      id: 'gemini-for-bharat-challenge-2026',
+      name: 'Gemini for Bharat Challenge',
+      issuer: 'Sattva Human · Google for Education',
+      category: 'Other recognitions',
+      completionDate: 'Dec 2026',
+      certificateImage: 'certificates/gemini-for-bharat-challenge.jpg',
+      verificationUrl: null,
+      description:
+        'Certificate of Participation awarded for attending the Gemini for Bharat Challenge conducted by Sattva Human (co-branded with Google for Education; PDF issued December 23, 2026).',
+      supportingEvidence:
+        'Owner-supplied Sattva Human / Google for Education Certificate of Participation PDF (CreationDate Dec 23, 2026; no verification URL or date printed on page).',
+    },
+    {
       id: 'aws-generative-ai-2026',
       name: 'Introduction to Generative AI - Art of the Possible',
       issuer: 'AWS Training & Certification',
