@@ -47,8 +47,9 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
 
     const exp = document.getElementById('experience')!;
     expect(exp).toBeInTheDocument();
-    expect(within(exp).getByText('AI & ML Intern')).toBeInTheDocument();
-    expect(within(exp).getByText('Skyllx Technologies Pvt. Ltd.')).toBeInTheDocument();
+    expect(within(exp).getByText('AI & ML Intern — AI & ML Application Development')).toBeInTheDocument();
+    expect(within(exp).getByText('SkyllX Technologies Pvt. Ltd.')).toBeInTheDocument();
+    expect(within(exp).getByText('Bengaluru, India · Hybrid (4 Months)')).toBeInTheDocument();
     expect(within(exp).getByText(/Jan 2027 — May 2027 \(Expected\)/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^Experience$/i })).toHaveAttribute('href', '#experience');
     const resumeLinks = screen.getAllByRole('link', { name: /Resume/i });
