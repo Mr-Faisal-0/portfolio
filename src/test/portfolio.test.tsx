@@ -30,7 +30,7 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders identity, single H1, 10 repositories, 7 live demos, ZIP, hidden Experience, and Resume links', async () => {
+  it('renders identity, single H1, 10 repositories, 7 live demos, ZIP, Experience internship, and Resume links', async () => {
     const { container } = render(<App />);
     const mainCss = readFileSync(resolve(process.cwd(), 'src/styles/main.css'), 'utf8');
     expect(mainCss).toContain('filter: blur(84px)');
@@ -45,8 +45,12 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent('I turn complex data into intelligent systems people can rely on.');
 
-    expect(document.getElementById('experience')).toBeNull();
-    expect(screen.queryByRole('link', { name: /^Experience$/i })).toBeNull();
+    const exp = document.getElementById('experience')!;
+    expect(exp).toBeInTheDocument();
+    expect(within(exp).getByText('AI & ML Intern')).toBeInTheDocument();
+    expect(within(exp).getByText('Skyllx Technologies Pvt. Ltd.')).toBeInTheDocument();
+    expect(within(exp).getByText(/Jan 2027 — May 2027 \(Expected\)/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Experience$/i })).toHaveAttribute('href', '#experience');
     const resumeLinks = screen.getAllByRole('link', { name: /Resume/i });
     expect(resumeLinks.length).toBeGreaterThanOrEqual(3);
     resumeLinks.forEach((l) => {
