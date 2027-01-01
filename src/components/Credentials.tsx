@@ -191,6 +191,7 @@ export function Credentials() {
                 <div className="lightbox__body">
                   <img key={lightboxCred.id} src={lightboxImg} decoding="async" alt={`${lightboxCred.name} certificate issued by ${lightboxCred.issuer}`} />
                 </div>
+                <p className="lightbox__caption">{lightboxCred.description}</p>
                 {isHttpUrl(lightboxCred.verificationUrl) ? (
                   <div className="lightbox__footer">
                     <a href={lightboxCred.verificationUrl} target="_blank" rel="noopener noreferrer" className="cred-verify-link">
