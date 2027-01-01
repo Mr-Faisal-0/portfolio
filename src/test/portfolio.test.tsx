@@ -212,8 +212,8 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
   it('filters Credentials accurately, verifies genuine certificates, and operates lightbox', () => {
     render(<App />);
     const section = document.getElementById('credentials')!;
-    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(18);
-    expect(within(section).getAllByRole('img')).toHaveLength(18);
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(19);
+    expect(within(section).getAllByRole('img')).toHaveLength(19);
 
     const verifyLinks = within(section).getAllByRole('link', { name: /Verify credential/i });
     expect(verifyLinks.map((el) => el.getAttribute('href'))).toEqual([
@@ -226,7 +226,8 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     ]);
 
     fireEvent.click(within(section).getByRole('button', { name: /Course completions/i }));
-    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(14);
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(15);
+    expect(within(section).getByText('Apply AI at Work')).toBeInTheDocument();
     expect(within(section).getByText('AI for All: From Basics to GenAI Practice')).toBeInTheDocument();
     expect(within(section).getByText('Databricks Accredited Generative AI Fundamentals')).toBeInTheDocument();
     expect(within(section).getByText('Essentials of Prompt Engineering')).toBeInTheDocument();
@@ -243,10 +244,11 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     expect(within(section).getByText('3rd Round Participant — Ideation Program')).toBeInTheDocument();
 
     fireEvent.click(within(section).getByRole('button', { name: /^All$/i }));
-    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(18);
+    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(19);
 
     const edu = document.getElementById('education')!;
     for (const title of [
+      'Apply AI at Work',
       'CodeElitePune — Hack With Pune',
       'AI for All: From Basics to GenAI Practice',
       'Databricks Accredited Generative AI Fundamentals',
@@ -257,22 +259,22 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     }
 
     const inspectBtns = within(section).getAllByRole('button', { name: /Inspect certificate image/i });
-    expect(inspectBtns).toHaveLength(18);
+    expect(inspectBtns).toHaveLength(19);
     fireEvent.click(inspectBtns[0]);
 
     let dialog = screen.getByRole('dialog');
     expect(dialog.parentElement).toBe(document.body);
     expect(section.contains(dialog)).toBe(false);
     expect(document.body.style.overflow).toBe('hidden');
-    expect(within(dialog).getByText('CodeElitePune — Hack With Pune')).toBeInTheDocument();
-    expect(dialog.querySelector('.lightbox__caption')).toHaveTextContent(/Team Neural Shift representing VTU/i);
+    expect(within(dialog).getByText('Apply AI at Work')).toBeInTheDocument();
+    expect(dialog.querySelector('.lightbox__caption')).toHaveTextContent(/OpenAI Academy \(ID: 205691642\)/i);
 
     fireEvent.click(within(dialog).getByRole('button', { name: /Next certificate/i }));
-    expect(within(dialog).getByText('AI for All: From Basics to GenAI Practice')).toBeInTheDocument();
+    expect(within(dialog).getByText('CodeElitePune — Hack With Pune')).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'ArrowRight' });
-    expect(within(dialog).getByText('Databricks Accredited Generative AI Fundamentals')).toBeInTheDocument();
-    fireEvent.keyDown(document, { key: 'ArrowLeft' });
     expect(within(dialog).getByText('AI for All: From Basics to GenAI Practice')).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'ArrowLeft' });
+    expect(within(dialog).getByText('CodeElitePune — Hack With Pune')).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.body.style.overflow).toBe('');
@@ -281,7 +283,7 @@ describe('Mohammed Faisal Pasha Portfolio', () => {
     inspectBtns.forEach((btn, idx) => {
       fireEvent.click(btn);
       dialog = screen.getByRole('dialog');
-      expect(within(dialog).getByText(new RegExp(`· ${idx + 1} of 18`))).toBeInTheDocument();
+      expect(within(dialog).getByText(new RegExp(`· ${idx + 1} of 19`))).toBeInTheDocument();
       fireEvent.click(idx % 2 === 0 ? dialog.querySelector('.lightbox__close')! : dialog.querySelector('.lightbox__backdrop')!);
       expect(screen.queryByRole('dialog')).toBeNull();
     });
